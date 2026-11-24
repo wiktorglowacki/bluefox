@@ -1,0 +1,8 @@
+{
+  "path": "$MORPHOS_WORK/dev/notes/release-g4-2310-2026-10-29/native-r1/leaf-host-bound.json",
+  "startEpoch": 1793283181.3780725,
+  "targetMonotonic": 189189.344007127,
+  "seconds": 600,
+  "state": "cancelled",
+  "recordEpoch": 1793283306.0538955
+}

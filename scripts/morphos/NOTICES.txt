@@ -1,0 +1,36 @@
+PowerFox Classic / MorphOS notices
+=================================
+Full license texts and retained upstream notices accompany this archive in
+LICENSES/. The browser also exposes platform notices through about:license.
+
+PowerFox Classic, Basilisk and UXP
+--------------------------------
+Most of this codebase is licensed under the Mozilla Public License 2.0:
+https://www.mozilla.org/MPL/2.0/
+Individual components retain their own copyright and license notices.
+The application and platform source identities are recorded in README.txt.
+
+PowerFox branding
+-----------------
+The PowerFox logo appears under a Creative Commons BY-NC-ND 4.0 license.
+All rights reserved. The PowerFox name and branding should not be used for
+derivative browsers without permission. The upstream notice asks interested
+parties to contact Jazzzny.
+https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+Twemoji Mozilla
+---------------
+Copyright (c) 2018 Twitter, Inc and other contributors.
+The emoji art in the bundled font is licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+This archive carries the existing Twemoji Mozilla COLR font without local
+font changes. Upstream: https://repo.palemoon.org/MoonchildProductions/twemoji-colr
+
+FFmpeg / ffvpx
+--------------
+The bundled ffvpx code uses portions of FFmpeg n6.1.2, including MorphOS MP3
+float decoding. The imported decoder files retain their copyright and LGPL
+notices; see LICENSES/ and the corresponding source notices.
+https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz

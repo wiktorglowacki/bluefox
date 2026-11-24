@@ -1,0 +1,14 @@
+{
+  "canvasGuardStartToCancellationSeconds": 124.67582297325134,
+  "qualification": "Includes VM startup, fixed90s initial completion observation, marker readback and closure; not browser runtime/startup/exit latency",
+  "canvasDeclaredPIDsAbsent": {
+    "controller": 1807769,
+    "guard": 1807767
+  },
+  "visibleGuardStartToCancellationSeconds": 137.29679656028748,
+  "visibleQualification": "Includes VM startup, fixed45s startup wait, finite four-view input/capture oracle, completion readback and normal closure; not a runtime speed or exit-latency benchmark",
+  "visibleDeclaredPIDsAbsent": {
+    "controller": 1814919,
+    "guard": 1814915
+  }
+}

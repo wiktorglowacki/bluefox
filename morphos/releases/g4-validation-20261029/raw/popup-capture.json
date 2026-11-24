@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "python3",
+    "/tmp/window-snapshot-browser-c8f65f9b05-ctrl/control.py",
+    "{\"action\": \"shot\", \"name\": \"popup\"}"
+  ],
+  "actualRC": 0
+}

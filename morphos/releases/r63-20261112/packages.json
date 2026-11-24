@@ -1,0 +1,43 @@
+{
+  "x5000": {
+    "archive": "$HOME/xfer/pf-gpu63-branding-e5500.zip",
+    "archiveSHA256": "ba0a838fb22c86a4cb8385f65dbcd8af62e8ae36d606a20529f67f908d841469",
+    "archiveBytes": 74134272,
+    "fileCount": 34,
+    "manifestEntries": 33,
+    "build": {
+      "buildID": "20261112080405",
+      "targetCPU": "e5500/P5040; no AltiVec/VSX",
+      "browserSHA256": "03529ffd27fbe6c7b57e426a822481864cfea26befcd283c5e2dcbc8ac1d3804",
+      "browserBytes": 119033072,
+      "textSection": {
+        "bytes": 92509700,
+        "sha256": "e0094de0a2ecba2bfab923dbcb682d5d735906e91198806c03f39096fdeec3f3"
+      }
+    }
+  },
+  "g4": {
+    "archive": "$HOME/xfer/pf-gpu63-branding-g4.zip",
+    "archiveSHA256": "61ef299305ba813a0d690aff28de34a3e239a4a2f20b85dcd204676b881cae71",
+    "archiveBytes": 73256853,
+    "fileCount": 34,
+    "manifestEntries": 33,
+    "build": {
+      "buildID": "20261112080319",
+      "targetCPU": "G4/AltiVec",
+      "browserSHA256": "9a6a8c0953136496da8dacea52248bddfff683c00e5a0a1bdcc51eab4418942b",
+      "browserBytes": 114380484,
+      "textSection": {
+        "bytes": 87867808,
+        "sha256": "1db7d319bd5f5cc39d49c20a9e74fbd23e3d82db483ab846ad509acf3b2d47cd"
+      }
+    }
+  },
+  "source": {
+    "application": "85a029c",
+    "platform": "47045b8c98",
+    "branch": "morphos"
+  },
+  "release": "R63",
+  "date": "2026-11-12"
+}

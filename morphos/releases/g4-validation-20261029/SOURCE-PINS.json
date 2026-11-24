@@ -1,0 +1,27 @@
+{
+  "existingOracles": {
+    "morphos/experiments/skia-whole-image/browser-smoke/expected-hashes.json": {
+      "bytes": 266,
+      "sha256": "6f9133f3386844949fe08305ff4bd156d036b40f43751bd32804784f0c057ced"
+    },
+    "morphos/experiments/ram-cairo-upload/vm/visible/color-samples.json": {
+      "bytes": 3502,
+      "sha256": "b38ec060fb830869d1fe3374d49110dd8f567794ccc619235c6504e237ae081c"
+    },
+    "morphos/experiments/skia-whole-image/browser-smoke/canvas.js": {
+      "bytes": 4875,
+      "sha256": "449f266ed0d42580c12f1101e70dac016648c5c238937b661da3ea300b2fb41b"
+    }
+  },
+  "privateReaders": {
+    "review-full-run.py": {
+      "bytes": 3349,
+      "sha256": "cef2e29a57c86a5c0167e9d5316367344b061d2025cdca31ef3e4aa18e333350"
+    },
+    "visible-native/review-visible.py": {
+      "bytes": 2706,
+      "sha256": "9d3a949740aa775cbf84012ca79a48821aeca257b5505823641e32fc2ee03c1e"
+    }
+  },
+  "privateRawRoot": "dev/notes/release-g4-2310-2026-10-29"
+}

@@ -1,0 +1,115 @@
+FailAt 99
+If EXISTS "ENV:PF_NOJIT" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet PF_NOJIT
+If EXISTS "ENV:PF_JIT" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet PF_JIT
+If EXISTS "ENV:XRE_PROFILE_PATH" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet XRE_PROFILE_PATH
+If EXISTS "ENV:XRE_PROFILE_LOCAL_PATH" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet XRE_PROFILE_LOCAL_PATH
+If EXISTS "ENV:MOZ_MORPHOS_DIAGNOSTICS" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet MOZ_MORPHOS_DIAGNOSTICS
+If EXISTS "ENV:MOZ_MORPHOS_DUMP_FRAMES" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+UnSet MOZ_MORPHOS_DUMP_FRAMES
+If EXISTS "Work:home/ReleaseG4Canvas231020261029" NOREQ
+ Set SmokeRC 20
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+If NOT EXISTS "Work:home" NOREQ
+MakeDir "Work:home"
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+EndIf
+MakeDir "Work:home/ReleaseG4Canvas231020261029"
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Copy XFER:package "Work:home/ReleaseG4Canvas231020261029/package" ALL CLONE
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+MakeDir "Work:home/ReleaseG4Canvas231020261029/Profile"
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Copy XFER:user.js "Work:home/ReleaseG4Canvas231020261029/Profile/user.js" CLONE
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Stack >XFER:results/shell-stack.txt
+Set PF_JIT 2
+"Work:home/ReleaseG4Canvas231020261029/package/powerfox" -offline -no-remote -profile "Work:home/ReleaseG4Canvas231020261029/Profile" >XFER:results/browser.stdout
+Set BrowserRC $RC
+Echo "browser rc=$BrowserRC" >XFER:results/browser.exit
+Copy "Work:home/ReleaseG4Canvas231020261029/package" XFER:results/installed ALL CLONE
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Copy "Work:home/ReleaseG4Canvas231020261029/Profile/user.js" XFER:results/user.js CLONE
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Copy "Work:home/ReleaseG4Canvas231020261029/Profile/prefs.js" XFER:results/prefs.js CLONE
+Set SmokeRC $RC
+If NOT "$SmokeRC" EQ "0"
+ Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+ Type XFER:results/cohort.exit
+ Quit 20
+EndIf
+Set SmokeRC $BrowserRC
+Echo "SKIA-BROWSER-RETURN rc=$SmokeRC" >XFER:results/cohort.exit
+Type XFER:results/cohort.exit

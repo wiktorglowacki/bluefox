@@ -1,0 +1,47 @@
+{
+  "x5000": {
+    "archive": "$HOME/xfer/pf-gpu61-default-e5500.zip",
+    "archiveSHA256": "d893f7ffc82d96c87c7e0c38dd1adfde8ce760e66bb2cd5b14683bbf937fe7f8",
+    "archiveBytes": 73319066,
+    "fileCount": 34,
+    "manifestEntries": 33,
+    "build": {
+      "buildID": "20261111123141",
+      "targetCPU": "e5500/P5040; no AltiVec/VSX",
+      "browserSHA256": "f2518756240e333da990e1c34176b36c323dc529171690edace2ff48eb191869",
+      "browserBytes": 119033072,
+      "textSection": {
+        "bytes": 92509700,
+        "sha256": "e0094de0a2ecba2bfab923dbcb682d5d735906e91198806c03f39096fdeec3f3"
+      }
+    }
+  },
+  "g4": {
+    "archive": "$HOME/xfer/pf-gpu61-default-g4.zip",
+    "archiveSHA256": "38b1c3b1d92a794042eaa8e0867b9d47ae622ca55c702c112988d1402c58ff14",
+    "archiveBytes": 72441695,
+    "fileCount": 34,
+    "manifestEntries": 33,
+    "build": {
+      "buildID": "20261111122655",
+      "targetCPU": "G4/AltiVec",
+      "browserSHA256": "abeeb7c89545e9fc8d3a2b3ed9458a3bec05cb052387b7a33c77e478c78b5a04",
+      "browserBytes": 114380484,
+      "textSection": {
+        "bytes": 87867808,
+        "sha256": "1db7d319bd5f5cc39d49c20a9e74fbd23e3d82db483ab846ad509acf3b2d47cd"
+      }
+    }
+  },
+  "source": {
+    "application": "3d52e8a6dde857d08a889aab15063f7775fd12e0",
+    "platform": "47045b8c980e5f550e008904a2b3c623992bddc4",
+    "branch": "morphos",
+    "remotes": {
+      "application": "https://github.com/wiktorglowacki/powerfox-morphos.git",
+      "platform": "https://github.com/wiktorglowacki/uxp-morphos.git"
+    }
+  },
+  "release": "R61",
+  "date": "2026-11-11"
+}

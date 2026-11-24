@@ -1,0 +1,114 @@
+{
+  "FINAL-RESULT.json": {
+    "bytes": 5079,
+    "sha256": "d998b70b549e3fe319c2a0e97f8c8ed04acd7bb8b45f673d2dbfc963fdbb132c"
+  },
+  "TIMINGS.json": {
+    "bytes": 653,
+    "sha256": "28c2ff1e10d1007fe968a91d5822881b9ec8eca515d8ffbae65ebf507fc64073"
+  },
+  "SOURCE-PINS.json": {
+    "bytes": 967,
+    "sha256": "a9fd215b54abdd25fb65732360d6a6f6ec440481fd2d17297c69eeea5de1a8bd"
+  },
+  "README.md": {
+    "bytes": 1478,
+    "sha256": "c807ef7ce9fd62a04450988dc23f16ccf01aeeed2bee8fda0973e1e32d096f8e"
+  },
+  "verify.py": {
+    "bytes": 4167,
+    "sha256": "fc8b374588200040abf4853aae07070328b725f6f7b263d9ffad9c481ae4e43c"
+  },
+  "raw/canvas-closed-proof.json": {
+    "bytes": 196,
+    "sha256": "5447b132de080e661d172db5bca2189f28e83ff30d0a60eb04f43840b7de4a99"
+  },
+  "raw/canvas-build-identities.json": {
+    "bytes": 15361,
+    "sha256": "bc2180b78859cc68027cf28a455e9ef6c582ccdb3d79b0b2689f81723c8b63d4"
+  },
+  "raw/canvas-leaf-host-bound.json": {
+    "bytes": 265,
+    "sha256": "83db9988976541f4345b74a20af1e532f49c0766127422f73e33f6a9c9421484"
+  },
+  "raw/canvas-vm-identity.json": {
+    "bytes": 985,
+    "sha256": "44aac026ed9a2a4f8cd4505ef530e517f6837c66ed80103f3e9fa253db1ed54b"
+  },
+  "raw/canvas-browser.exit": {
+    "bytes": 13,
+    "sha256": "d2541136e64503d33867a017c7b9cf0be453acefc4e2ac12594a1cc9bf927361"
+  },
+  "raw/canvas-cohort.exit": {
+    "bytes": 25,
+    "sha256": "7b158d767f11cf489687ab75263ab78810d71ce17c8d8d651c2dea25770f8490"
+  },
+  "raw/canvas-user.js": {
+    "bytes": 178,
+    "sha256": "55725ad431277a12ef2d61c931be7b92cfb7b87183b9425574138d2743d61504"
+  },
+  "raw/visible-closed-proof.json": {
+    "bytes": 196,
+    "sha256": "5447b132de080e661d172db5bca2189f28e83ff30d0a60eb04f43840b7de4a99"
+  },
+  "raw/visible-build-identities.json": {
+    "bytes": 15531,
+    "sha256": "d649886605e15abaf5938b8f27eb077bd761204412793006a8beb3146abb8ce8"
+  },
+  "raw/visible-leaf-host-bound.json": {
+    "bytes": 279,
+    "sha256": "d5cc9b24d6de10e644c08eea2928d093f4e580c4bad67aa4a21e191d1610fe93"
+  },
+  "raw/visible-vm-identity.json": {
+    "bytes": 1030,
+    "sha256": "ba8d52451fb0283bfc0a984f2c45dce98327e61cf52e83b2efeb7ab68c88c240"
+  },
+  "raw/visible-browser.exit": {
+    "bytes": 13,
+    "sha256": "d2541136e64503d33867a017c7b9cf0be453acefc4e2ac12594a1cc9bf927361"
+  },
+  "raw/visible-cohort.exit": {
+    "bytes": 25,
+    "sha256": "7b158d767f11cf489687ab75263ab78810d71ce17c8d8d651c2dea25770f8490"
+  },
+  "raw/visible-user.js": {
+    "bytes": 454,
+    "sha256": "4f618a9e650cec505d927779f0a46dc07ce9d7c2386406e3aa1d257d68ceaeb5"
+  },
+  "raw/canvas-result.json": {
+    "bytes": 1457,
+    "sha256": "cd3dbebacc2463889289fc0e69f761a3939cf310398088d525d9a3fa54357a6f"
+  },
+  "raw/visible-color-samples.json": {
+    "bytes": 3502,
+    "sha256": "b38ec060fb830869d1fe3374d49110dd8f567794ccc619235c6504e237ae081c"
+  },
+  "raw/visible-strict-color-review.json": {
+    "bytes": 820,
+    "sha256": "a48ea89df0a0d4bdc296f4a213db8f3bc32209d72a54123ba74e27e22a848927"
+  },
+  "raw/resize-initial-capture.json": {
+    "bytes": 174,
+    "sha256": "a275b466bc0520c97389756f4195ee6cbd3332d2123e076f6d5e642bf92aac61"
+  },
+  "raw/resize-shrink-capture.json": {
+    "bytes": 173,
+    "sha256": "d6aca3afb553e49e9f30ce9663be1d39c6bb8f3155371a4d6881a3821a7958d8"
+  },
+  "raw/resize-grow-capture.json": {
+    "bytes": 171,
+    "sha256": "357d7a4259b1a78427603dee102fb221f32554e2e3562ea47f49cc119d748152"
+  },
+  "raw/popup-capture.json": {
+    "bytes": 165,
+    "sha256": "d2c8f2f59aa0c04d437b4598e9fd32305c9534f4d806803ffdd1fd58df1814cf"
+  },
+  "raw/canvas-batch": {
+    "bytes": 3548,
+    "sha256": "1e1e0c1b9fd577e1e797eefd392d0c627f016759e9dfd7742b1110c6c78aa2ad"
+  },
+  "raw/visible-batch": {
+    "bytes": 3721,
+    "sha256": "cf1c9e57a2b27f3c041742ced90f11dc774bc483aa69fd0e276c5ddda2b85e9c"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "valid": true,
+  "actualBrowserRC": 0,
+  "installedFilesMatched": 45,
+  "exactRGBSamples": 12,
+  "actualColorsExact": true,
+  "native": {
+    "bytes": 109996348,
+    "sha256": "a3fea4c5ce7ce4479d4ee19c2047b2c08c92337e1252008b1b5b779456078b16"
+  },
+  "closed": {
+    "qemuRC": 0,
+    "controllerRC": 0,
+    "guardRC": 0,
+    "imagesIdle": true,
+    "donorMetadataUnchanged": true,
+    "nativeCompletionMarkerObserved": true,
+    "guardCancelled": true,
+    "nativeRC": 0
+  },
+  "sourceRGBOracle": "$MORPHOS_WORK/dev/re-youtube-fix/graphics-2d-native-r2-2026-10-25/color-samples.json",
+  "visualGeometryPopupAndDirtyInputReview": "Separate required image review; not inferred from RGB samples",
+  "limitations": "No execution-speed, native primary-window snapshot escape, audio or physical X5000 proof"
+}

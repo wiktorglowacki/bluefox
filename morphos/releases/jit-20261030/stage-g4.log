@@ -1,0 +1,24 @@
+gmake: Entering directory '$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos/basilisk/installer'
+OMNIJAR_NAME=omni.ja \
+NO_PKG_FILES="core bsdecho js js-config jscpucfg nsinstall viewer TestGtkEmbed elf-dynstr-gc mangle* maptsv* mfc* msdump* msmap* nm2tsv* nsinstall* res/samples res/throbber shlibsign* certutil* pk12util* BadCertServer* OCSPStaplingServer* GenerateOCSPResponse* chrome/chrome.rdf chrome/app-chrome.manifest chrome/overlayinfo components/compreg.dat components/xpti.dat content_unit_tests necko_unit_tests *.dSYM " \
+$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos/_virtualenv/bin/python $MORPHOS_WORK/dev/ports/powerfox-classic/platform/toolkit/mozapps/installer/packager.py -DMOZ_APP_NAME=powerfox -DPREF_DIR=defaults/preferences -DJAREXT= -DMOZ_CHILD_PROCESS_NAME=plugin-container -DDLL_PREFIX=lib -DDLL_SUFFIX=.so -DBIN_SUFFIX= -DDIR_MACOS= -DDIR_RESOURCES= -DMOZ_FOLD_LIBS=1 -DBINPATH='bin' -DRESPATH='bin' -DLPROJ_ROOT=en -DMOZ_ICU_VERSION=78 -DMOZ_ICU_DATA_ARCHIVE -DMOZ_ICU_DBG_SUFFIX= -DICU_DATA_FILE=icudt78l.dat -DICU_DATA_FILE_BIG=icudt78b.dat -DA11Y_LOG=1 -DACCESSIBILITY=1 -DBUILD_CTYPES=1 -DCROSS_COMPILE=1 -DD_INO=d_ino -DENABLE_SYSTEM_EXTENSION_DIRS=1 -DFORCE_PR_LOG=1 -DHAVE_ALLOCA_H=1 -DHAVE_CLOCK_MONOTONIC=1 -DHAVE_DIRENT_H=1 -DHAVE_FT_GLYPHSLOT_EMBOLDEN=1 -DHAVE_FT_LOAD_SFNT_TABLE=1 -DHAVE_GETOPT_H=1 -DHAVE_GMTIME_R=1 -DHAVE_I18N_LC_MESSAGES=1 -DHAVE_INTTYPES_H=1 -DHAVE_LOCALECONV=1 -DHAVE_LOCALTIME_R=1 -DHAVE_MALLOC_H=1 -DHAVE_MEMALIGN=1 -DHAVE_NETINET_IN_H=1 -DHAVE_POSIX_MEMALIGN=1 -DHAVE_PTHREAD_H=1 -DHAVE_SA_LEN=1 -DHAVE_SCONN_LEN=1 -DHAVE_SIN_LEN=1 -DHAVE_STDINT_H=1 -DHAVE_STRERROR=1 -DHAVE_STRNDUP=1 -DHAVE_SYS_QUEUE_H=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_THREAD_TLS_KEYWORD=1 -DHAVE_UNISTD_H=1 -DHAVE_VALLOC=1 -DHAVE_VA_COPY=1 -DHAVE_VA_LIST_AS_ARRAY=1 -DHAVE_VISIBILITY_ATTRIBUTE=1 -DHAVE_VISIBILITY_HIDDEN_ATTRIBUTE=1 -DHAVE__UNWIND_BACKTRACE=1 -DHAVE___CXA_DEMANGLE=1 -DJS_DEFAULT_JITREPORT_GRANULARITY=3 -DMALLOC_H='<malloc.h>' -DMALLOC_USABLE_SIZE_CONST_PTR=const -DMC_BASILISK=1 -DMOZILLA_UAVERSION='"6.9"' -DMOZILLA_UAVERSION_U=6.9 -DMOZILLA_VERSION='"6.9.0"' -DMOZILLA_VERSION_U=6.9.0 -DMOZ_APP_UA_NAME='""' -DMOZ_APP_UA_VERSION='"52.9.0"' -DMOZ_AUSTRALIS=1 -DMOZ_AV1=1 -DMOZ_BUILD_APP=../basilisk -DMOZ_BUNDLED_FONTS=1 -DMOZ_DEVTOOLS=1 -DMOZ_DEVTOOLS_SERVER=1 -DMOZ_DISTRIBUTION_ID='"org.mozilla"' -DMOZ_DLL_SUFFIX='".so"' -DMOZ_ENABLE_NPAPI=1 -DMOZ_ENABLE_SKIA=1 -DMOZ_FEEDS=1 -DMOZ_FFMPEG=1 -DMOZ_FFVPX=1 -DMOZ_FMP4=1 -DMOZ_GAMEPAD=1 -DMOZ_GLUE_IN_PROGRAM=1 -DMOZ_JETPACK=1 -DMOZ_JSDOWNLOADS=1 -DMOZ_LOGGING=1 -DMOZ_MACBUNDLE_ID=org.mozilla.nightly -DMOZ_OMNIJAR=1 -DMOZ_PERMISSIONS=1 -DMOZ_PHOENIX=1 -DMOZ_PLACES=1 -DMOZ_SAMPLE_TYPE_FLOAT32=1 -DMOZ_SECUREELEMENT=1 -DMOZ_SERVICES_SYNC=1 -DMOZ_STATIC_JS=1 -DMOZ_TREE_CAIRO=1 -DMOZ_TREE_PIXMAN=1 -DMOZ_UA_BUILDID='""' -DMOZ_UPDATER=1 -DMOZ_UPDATE_CHANNEL=default -DMOZ_USERINFO=1 -DMOZ_USER_DIR='".mozilla"' -DMOZ_VORBIS=1 -DMOZ_VPX_NO_MEM_REPORTING=1 -DMOZ_WEBGL_CONFORMANT=1 -DMOZ_WEBM_ENCODER=1 -DMOZ_WEBSPEECH=1 -DMOZ_WIDGET_MORPHOS=1 -DNO_NSPR_10_SUPPORT=1 -DNSS_DISABLE_DBM=1 -DNS_PRINTING=1 -DNS_PRINT_PREVIEW=1 -DRELEASE_OR_BETA=1 -DSTATIC_JS_API=1 -DSTDC_HEADERS=1 -DTARGET_ENDIAN_BIG=1 -DTARGET_XPCOM_ABI='"ppc-gcc3"' -DUSE_SKIA=1 -DUSE_SKIA_GPU=1 -DU_STATIC_IMPLEMENTATION=1 -DU_USING_ICU_NAMESPACE=0 -DVA_COPY=va_copy -DXP_MORPHOS=1 -DXP_UNIX=1 -DX_DISPLAY_MISSING=1 -DAB_CD=en-US \
+	--format omni \
+	--removals $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/installer/removed-files.in \
+	 \
+	 \
+	 \
+	 \
+	--optimizejars \
+	--compress deflate \
+	 \
+	$MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/installer/package-manifest.in '../../dist' '../../dist'/powerfox \
+
+$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos/_virtualenv/bin/python $MORPHOS_WORK/dev/ports/powerfox-classic/platform/toolkit/mozapps/installer/find-dupes.py ../../dist/powerfox
+Duplicates 0 bytes:
+  browser/chrome.manifest
+  chrome.manifest
+
+WARNING: Found 1 duplicated files taking 0 bytes (uncompressed)
+# We don't want to do this on Mac as it will end up in the package root which is not how Mac packages things
+cd ../../dist/powerfox && $MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos/_virtualenv/bin/python $MORPHOS_WORK/dev/ports/powerfox-classic/platform/config/createprecomplete.py
+gmake: Leaving directory '$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos/basilisk/installer'

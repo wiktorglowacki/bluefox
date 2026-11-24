@@ -1,0 +1,38 @@
+{
+  "README.md": {
+    "bytes": 2462,
+    "sha256": "882e79afd809991cc91c9fb08e3691089cb6a1b0ac7b69492c696ea764c09f03"
+  },
+  "build-e5500-host.log": {
+    "bytes": 8486,
+    "sha256": "5d7c590229e761007b977b0b842985f074fb3df1f0620399d35a8849fc04eb13"
+  },
+  "build-g4-host.log": {
+    "bytes": 8454,
+    "sha256": "fe9c7f35ba329c4dbc577b09dc8b38f1c210b90e19646b77d87dcc2815bb6b9e"
+  },
+  "package.log": {
+    "bytes": 5827,
+    "sha256": "ab1de43271da84b3f82aedf5c2f29f5c3bd78d894907d713f6e6fac4762baa10"
+  },
+  "package.py": {
+    "bytes": 8466,
+    "sha256": "cbdd14acff941e929a32ce0c256fc33f4d527129bd9df8765b8e1d762e01f20b"
+  },
+  "packages.json": {
+    "bytes": 5827,
+    "sha256": "ab1de43271da84b3f82aedf5c2f29f5c3bd78d894907d713f6e6fac4762baa10"
+  },
+  "stage-e5500.log": {
+    "bytes": 4545,
+    "sha256": "bc569d7e40f4f751a13eeab1288866788400773bab550585249425b3c62eadd4"
+  },
+  "stage-g4.log": {
+    "bytes": 4530,
+    "sha256": "8b9cb7a49c959f1195f4395d97bf68bd7ac07172f1c5df51a66f847efc0177b3"
+  },
+  "verify.py": {
+    "bytes": 3048,
+    "sha256": "d0e8d6dca800d447e04d5acdf5e861f536bee463e6379726fe1498d95e5e5a26"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "qemuRC": 0,
+  "controllerRC": 0,
+  "guardRC": 0,
+  "imagesIdle": true,
+  "donorMetadataUnchanged": true,
+  "nativeCompletionMarkerObserved": true,
+  "guardCancelled": true,
+  "nativeRC": 0
+}

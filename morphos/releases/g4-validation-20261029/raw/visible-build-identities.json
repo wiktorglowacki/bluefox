@@ -1,0 +1,385 @@
+{
+  "stage": {
+    "user.js": {
+      "bytes": 454,
+      "sha256": "4f618a9e650cec505d927779f0a46dc07ce9d7c2386406e3aa1d257d68ceaeb5"
+    },
+    "batch": {
+      "bytes": 3721,
+      "sha256": "cf1c9e57a2b27f3c041742ced90f11dc774bc483aa69fd0e276c5ddda2b85e9c"
+    },
+    "native-resize.html": {
+      "bytes": 2315,
+      "sha256": "05d582bab07ef90008859b3935437345b5881a5af4dfe5cb2815f22beabb2135"
+    },
+    "package/BUILD-INFO.json": {
+      "bytes": 3389,
+      "sha256": "67edac76e21b827c162f6a1897c2c760555d5739539b97b70703d2616e72fb2c"
+    },
+    "package/NOTICES.txt": {
+      "bytes": 1629,
+      "sha256": "24e7fd38b7b6b9a2f206bab83201d279a0406e0f87ffeef89e72b7a38a21080f"
+    },
+    "package/README.txt": {
+      "bytes": 1090,
+      "sha256": "71eb744f30cdab50519afe61e9282efa32504ea2b5e5d6057a1b058c86b9b6cd"
+    },
+    "package/RunPowerFox": {
+      "bytes": 517,
+      "sha256": "a52a429b5776104aa8a94c865f022ee396c0d4571607502c5b6798ee808f5284"
+    },
+    "package/SHA256SUMS": {
+      "bytes": 4199,
+      "sha256": "7d837980426d980972cc4e965ed7d9c14418551696e1571d1f9ba71bd47819e3"
+    },
+    "package/application.ini": {
+      "bytes": 436,
+      "sha256": "88fb56635d717965df3fb7b7443f90c86299bfd6551c3f0a7f54cb11b41cdffb"
+    },
+    "package/chrome.manifest": {
+      "bytes": 37,
+      "sha256": "2616e96ad3ff51b753aefd1af34c099dfcd364fb81f56f7140853e4c1c746b13"
+    },
+    "package/icudt78b.dat": {
+      "bytes": 11159328,
+      "sha256": "1c3c17766b80e422b625b9546f16cb26f89955d184ddec1e097537e56462a455"
+    },
+    "package/omni.ja": {
+      "bytes": 5063440,
+      "sha256": "6a02164a208b9420b8cca192888dfbe36a692c677b19b75e57394c437cadf413"
+    },
+    "package/platform.ini": {
+      "bytes": 47,
+      "sha256": "ab48129df96561fbb4836d432bb33554e4657589eb5e45b54b6ee45c24de5646"
+    },
+    "package/powerfox": {
+      "bytes": 109996348,
+      "sha256": "a3fea4c5ce7ce4479d4ee19c2047b2c08c92337e1252008b1b5b779456078b16"
+    },
+    "package/precomplete": {
+      "bytes": 1584,
+      "sha256": "414261e001c429426bc750f0aa90b7f157966ecef0821fb518b41e608fbc9c30"
+    },
+    "package/removed-files": {
+      "bytes": 707,
+      "sha256": "78c8dce45f121d7a866c09052eb8b1110f8872c52f958403636fa202cc476825"
+    },
+    "package/run-mozilla.sh": {
+      "bytes": 8764,
+      "sha256": "b1198af640671589468c9aea2558d1cb70e3af683a2d4321e26daf8d1348fdfe"
+    },
+    "package/LICENSES/Branding.txt": {
+      "bytes": 305,
+      "sha256": "91c1b88a10e1c2fd9c4820af21cdf7fc68961c102052d876d8cfa24f33800832"
+    },
+    "package/LICENSES/FFmpeg-LGPL-2.1.txt": {
+      "bytes": 26526,
+      "sha256": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe"
+    },
+    "package/LICENSES/PowerFox.txt": {
+      "bytes": 630,
+      "sha256": "041c3d49799cc62df6e55642a816f1dc372d724df02d25ee47dcc2fb4aebbdc5"
+    },
+    "package/LICENSES/ThirdParty.html": {
+      "bytes": 229678,
+      "sha256": "adb1e5b38d163966ebf219bd1fee5a0d6a30a1ecf3023f92436c5323f2ddcfb9"
+    },
+    "package/browser/blocklist.xml": {
+      "bytes": 163624,
+      "sha256": "464710cf40b22e57217d3ed8f01653ff2592225055ab2b58ff41ab4a966e2fcb"
+    },
+    "package/browser/chrome.manifest": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "package/browser/omni.ja": {
+      "bytes": 13418083,
+      "sha256": "88128980a40dce68789fc86a0224f938efef484e6ad559b25b965cfc4beaa8a2"
+    },
+    "package/dictionaries/en-US.aff": {
+      "bytes": 3074,
+      "sha256": "3e13de9b20b1a2e7c21b73979d748fe255d789031793857d750bda9966d9d6b6"
+    },
+    "package/dictionaries/en-US.dic": {
+      "bytes": 586387,
+      "sha256": "a91dcd5a2a43e9639d2fa4dffea0781020b5c218db17781f6a27018fe9a48d35"
+    },
+    "package/fonts/TwemojiMozilla.ttf": {
+      "bytes": 1699232,
+      "sha256": "fc513e5335774b008a8f7c08dc765c9b4ff7530021e4ff4945a425e92525dd80"
+    },
+    "package/skia-review/smoke.xul": {
+      "bytes": 2411,
+      "sha256": "2ce5f899476f365c666af1f32a747217cd7ce4587c30082f3b137858a177e6bd"
+    },
+    "package/skia-review/canvas.js": {
+      "bytes": 4875,
+      "sha256": "449f266ed0d42580c12f1101e70dac016648c5c238937b661da3ea300b2fb41b"
+    },
+    "package/skia-review/chrome.manifest": {
+      "bytes": 22,
+      "sha256": "d875833435f819e4d14f2675e2544df98c649ea4ea234f575e0e7bb7ce8a10ec"
+    },
+    "package/distribution/extensions/jid1-TSgSxBhncsPBWQ@jetpack.xpi": {
+      "bytes": 943854,
+      "sha256": "10c9ec60ba4d575cb87f6184fea3236917e6838e606e4a91a9688919f91b2de7"
+    },
+    "package/distribution/extensions/privelem@adoxa.xpi": {
+      "bytes": 8083,
+      "sha256": "e189e39cf1e83fabae445c1dc7bc92f78b5b25b9933fb45c43b1978408983469"
+    },
+    "package/distribution/extensions/uBlock0@raymondhill.net.xpi": {
+      "bytes": 4205089,
+      "sha256": "9ef1fd80f9a2350da9e182d991e6ff2b81a5dc11b36d7d26659b3560c367f8cf"
+    },
+    "package/defaults/pref/channel-prefs.js": {
+      "bytes": 245,
+      "sha256": "f89cdb0e43dc6a79021b99f6faf623c768ade1418a7647fe83e4320ed21e9a30"
+    },
+    "package/browser/extensions/{972ce4c6-7e08-4474-a285-3208198ce6fd}.xpi": {
+      "bytes": 3818,
+      "sha256": "096f7d13a84b59b1e84509bc7a12f0ea4de5c50d74d0b69511ae4f83de6b3c12"
+    },
+    "package/browser/internal-userscripts/elementfrompoint-finite-polyfill.user.js": {
+      "bytes": 2571,
+      "sha256": "e7a058d1374cf47ca180645a3b023fe525434edf045be3bdb98a818f983eebdb"
+    },
+    "package/browser/internal-userscripts/getanimations-polyfill.user.js": {
+      "bytes": 1436,
+      "sha256": "f1938ce74cf7d51b14913eb7a1cbc9d50ccec48d8e4e99cf962189604e66d1fc"
+    },
+    "package/browser/internal-userscripts/imagedecode-polyfill.user.js": {
+      "bytes": 2821,
+      "sha256": "514b939c06b84c09e85eee1216a25b46d62a26c8322222c55ae2477acdb91b14"
+    },
+    "package/browser/internal-userscripts/intl-displaynames-polyfill.user.js": {
+      "bytes": 3057,
+      "sha256": "a619635cc50b0d0b4ad6b52474866d9ee36e60da2bcdd4da871dd719a0d169b8"
+    },
+    "package/browser/internal-userscripts/intl-listformat-polyfill.user.js": {
+      "bytes": 6855,
+      "sha256": "87bad76efeb2bc8690a16d1153ce41b8b6698a0ec4223b2dcb5fbb3384bc8f67"
+    },
+    "package/browser/internal-userscripts/intl-relativetimeformat-formattoparts-polyfill.user.js": {
+      "bytes": 2562,
+      "sha256": "24d6ee2dfd34b64892aab953b7285401a07afa170ea6353bbe2ce84203f6da93"
+    },
+    "package/browser/internal-userscripts/intl-segmenter-polyfill.user.js": {
+      "bytes": 9524,
+      "sha256": "76f3a2d0bd90a1d40816eecf8fb0eac6ea5409b37be93558c233086b49758018"
+    },
+    "package/browser/internal-userscripts/readablestream-pipethrough-polyfill.user.js": {
+      "bytes": 6222,
+      "sha256": "00815e910bc683aa59d0d57f28a4aae5e13aa93d5ee492e9fc8e3e2d8a52e7af"
+    },
+    "package/browser/internal-userscripts/readablestream-pipeto-polyfill.user.js": {
+      "bytes": 6750,
+      "sha256": "0da05ef096e51b4e3a54f8fe0afa955787961289f63d510524c2269c9598377b"
+    },
+    "package/browser/internal-userscripts/textdecoderstream-polyfill.user.js": {
+      "bytes": 4952,
+      "sha256": "ec53ed4f00065981a7831933600e2942836ad20ae99dc22cf3831a49bc8030e8"
+    },
+    "package/browser/internal-userscripts/textencoderstream-polyfill.user.js": {
+      "bytes": 2762,
+      "sha256": "ae9ab0cbddffbb467c52c4d7ad3ae3490447d822398d819f70fff133870b4c48"
+    },
+    "package/browser/internal-userscripts/transformstream-polyfill.user.js": {
+      "bytes": 12063,
+      "sha256": "4641872753b299a6f2705152dcc2b05dfad20413935f59b5182e44d3c48397f6"
+    },
+    "package/browser/internal-userscripts/webauthn-microsoft-shim.user.js": {
+      "bytes": 2268,
+      "sha256": "eba447cda04d89bdbea387eaa81fb6a89ddeffa6134076f474f2ad4d9b5fa6c5"
+    }
+  },
+  "sourceBuild": {
+    "state": "PREPARED_UNRUN",
+    "releaseZip": {
+      "bytes": 65534724,
+      "sha256": "471297e0fd083efebe513b51c9239483669d8993de9d168b8218c4e9d47db0ad"
+    },
+    "releaseZipPath": "$MORPHOS_WORK/pfx-qemu-jit-20261029.zip",
+    "releasePayload": {
+      "BUILD-INFO.json": {
+        "bytes": 3389,
+        "sha256": "67edac76e21b827c162f6a1897c2c760555d5739539b97b70703d2616e72fb2c"
+      },
+      "NOTICES.txt": {
+        "bytes": 1629,
+        "sha256": "24e7fd38b7b6b9a2f206bab83201d279a0406e0f87ffeef89e72b7a38a21080f"
+      },
+      "README.txt": {
+        "bytes": 1090,
+        "sha256": "71eb744f30cdab50519afe61e9282efa32504ea2b5e5d6057a1b058c86b9b6cd"
+      },
+      "RunPowerFox": {
+        "bytes": 517,
+        "sha256": "a52a429b5776104aa8a94c865f022ee396c0d4571607502c5b6798ee808f5284"
+      },
+      "SHA256SUMS": {
+        "bytes": 4199,
+        "sha256": "7d837980426d980972cc4e965ed7d9c14418551696e1571d1f9ba71bd47819e3"
+      },
+      "application.ini": {
+        "bytes": 436,
+        "sha256": "88fb56635d717965df3fb7b7443f90c86299bfd6551c3f0a7f54cb11b41cdffb"
+      },
+      "chrome.manifest": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "icudt78b.dat": {
+        "bytes": 11159328,
+        "sha256": "1c3c17766b80e422b625b9546f16cb26f89955d184ddec1e097537e56462a455"
+      },
+      "omni.ja": {
+        "bytes": 5063440,
+        "sha256": "6a02164a208b9420b8cca192888dfbe36a692c677b19b75e57394c437cadf413"
+      },
+      "platform.ini": {
+        "bytes": 47,
+        "sha256": "ab48129df96561fbb4836d432bb33554e4657589eb5e45b54b6ee45c24de5646"
+      },
+      "powerfox": {
+        "bytes": 109996348,
+        "sha256": "a3fea4c5ce7ce4479d4ee19c2047b2c08c92337e1252008b1b5b779456078b16"
+      },
+      "precomplete": {
+        "bytes": 1584,
+        "sha256": "414261e001c429426bc750f0aa90b7f157966ecef0821fb518b41e608fbc9c30"
+      },
+      "removed-files": {
+        "bytes": 707,
+        "sha256": "78c8dce45f121d7a866c09052eb8b1110f8872c52f958403636fa202cc476825"
+      },
+      "run-mozilla.sh": {
+        "bytes": 8764,
+        "sha256": "b1198af640671589468c9aea2558d1cb70e3af683a2d4321e26daf8d1348fdfe"
+      },
+      "LICENSES/Branding.txt": {
+        "bytes": 305,
+        "sha256": "91c1b88a10e1c2fd9c4820af21cdf7fc68961c102052d876d8cfa24f33800832"
+      },
+      "LICENSES/FFmpeg-LGPL-2.1.txt": {
+        "bytes": 26526,
+        "sha256": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe"
+      },
+      "LICENSES/PowerFox.txt": {
+        "bytes": 630,
+        "sha256": "041c3d49799cc62df6e55642a816f1dc372d724df02d25ee47dcc2fb4aebbdc5"
+      },
+      "LICENSES/ThirdParty.html": {
+        "bytes": 229678,
+        "sha256": "adb1e5b38d163966ebf219bd1fee5a0d6a30a1ecf3023f92436c5323f2ddcfb9"
+      },
+      "browser/blocklist.xml": {
+        "bytes": 163624,
+        "sha256": "464710cf40b22e57217d3ed8f01653ff2592225055ab2b58ff41ab4a966e2fcb"
+      },
+      "browser/chrome.manifest": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "browser/omni.ja": {
+        "bytes": 13418083,
+        "sha256": "88128980a40dce68789fc86a0224f938efef484e6ad559b25b965cfc4beaa8a2"
+      },
+      "dictionaries/en-US.aff": {
+        "bytes": 3074,
+        "sha256": "3e13de9b20b1a2e7c21b73979d748fe255d789031793857d750bda9966d9d6b6"
+      },
+      "dictionaries/en-US.dic": {
+        "bytes": 586387,
+        "sha256": "a91dcd5a2a43e9639d2fa4dffea0781020b5c218db17781f6a27018fe9a48d35"
+      },
+      "fonts/TwemojiMozilla.ttf": {
+        "bytes": 1699232,
+        "sha256": "fc513e5335774b008a8f7c08dc765c9b4ff7530021e4ff4945a425e92525dd80"
+      },
+      "distribution/extensions/jid1-TSgSxBhncsPBWQ@jetpack.xpi": {
+        "bytes": 943854,
+        "sha256": "10c9ec60ba4d575cb87f6184fea3236917e6838e606e4a91a9688919f91b2de7"
+      },
+      "distribution/extensions/privelem@adoxa.xpi": {
+        "bytes": 8083,
+        "sha256": "e189e39cf1e83fabae445c1dc7bc92f78b5b25b9933fb45c43b1978408983469"
+      },
+      "distribution/extensions/uBlock0@raymondhill.net.xpi": {
+        "bytes": 4205089,
+        "sha256": "9ef1fd80f9a2350da9e182d991e6ff2b81a5dc11b36d7d26659b3560c367f8cf"
+      },
+      "defaults/pref/channel-prefs.js": {
+        "bytes": 245,
+        "sha256": "f89cdb0e43dc6a79021b99f6faf623c768ade1418a7647fe83e4320ed21e9a30"
+      },
+      "browser/extensions/{972ce4c6-7e08-4474-a285-3208198ce6fd}.xpi": {
+        "bytes": 3818,
+        "sha256": "096f7d13a84b59b1e84509bc7a12f0ea4de5c50d74d0b69511ae4f83de6b3c12"
+      },
+      "browser/internal-userscripts/elementfrompoint-finite-polyfill.user.js": {
+        "bytes": 2571,
+        "sha256": "e7a058d1374cf47ca180645a3b023fe525434edf045be3bdb98a818f983eebdb"
+      },
+      "browser/internal-userscripts/getanimations-polyfill.user.js": {
+        "bytes": 1436,
+        "sha256": "f1938ce74cf7d51b14913eb7a1cbc9d50ccec48d8e4e99cf962189604e66d1fc"
+      },
+      "browser/internal-userscripts/imagedecode-polyfill.user.js": {
+        "bytes": 2821,
+        "sha256": "514b939c06b84c09e85eee1216a25b46d62a26c8322222c55ae2477acdb91b14"
+      },
+      "browser/internal-userscripts/intl-displaynames-polyfill.user.js": {
+        "bytes": 3057,
+        "sha256": "a619635cc50b0d0b4ad6b52474866d9ee36e60da2bcdd4da871dd719a0d169b8"
+      },
+      "browser/internal-userscripts/intl-listformat-polyfill.user.js": {
+        "bytes": 6855,
+        "sha256": "87bad76efeb2bc8690a16d1153ce41b8b6698a0ec4223b2dcb5fbb3384bc8f67"
+      },
+      "browser/internal-userscripts/intl-relativetimeformat-formattoparts-polyfill.user.js": {
+        "bytes": 2562,
+        "sha256": "24d6ee2dfd34b64892aab953b7285401a07afa170ea6353bbe2ce84203f6da93"
+      },
+      "browser/internal-userscripts/intl-segmenter-polyfill.user.js": {
+        "bytes": 9524,
+        "sha256": "76f3a2d0bd90a1d40816eecf8fb0eac6ea5409b37be93558c233086b49758018"
+      },
+      "browser/internal-userscripts/readablestream-pipethrough-polyfill.user.js": {
+        "bytes": 6222,
+        "sha256": "00815e910bc683aa59d0d57f28a4aae5e13aa93d5ee492e9fc8e3e2d8a52e7af"
+      },
+      "browser/internal-userscripts/readablestream-pipeto-polyfill.user.js": {
+        "bytes": 6750,
+        "sha256": "0da05ef096e51b4e3a54f8fe0afa955787961289f63d510524c2269c9598377b"
+      },
+      "browser/internal-userscripts/textdecoderstream-polyfill.user.js": {
+        "bytes": 4952,
+        "sha256": "ec53ed4f00065981a7831933600e2942836ad20ae99dc22cf3831a49bc8030e8"
+      },
+      "browser/internal-userscripts/textencoderstream-polyfill.user.js": {
+        "bytes": 2762,
+        "sha256": "ae9ab0cbddffbb467c52c4d7ad3ae3490447d822398d819f70fff133870b4c48"
+      },
+      "browser/internal-userscripts/transformstream-polyfill.user.js": {
+        "bytes": 12063,
+        "sha256": "4641872753b299a6f2705152dcc2b05dfad20413935f59b5182e44d3c48397f6"
+      },
+      "browser/internal-userscripts/webauthn-microsoft-shim.user.js": {
+        "bytes": 2268,
+        "sha256": "eba447cda04d89bdbea387eaa81fb6a89ddeffa6134076f474f2ad4d9b5fa6c5"
+      }
+    },
+    "stripped": {
+      "bytes": 109996348,
+      "sha256": "a3fea4c5ce7ce4479d4ee19c2047b2c08c92337e1252008b1b5b779456078b16"
+    },
+    "commits": {
+      "application": "50bb6fd567493708f11408cbdd70cfad4ba9b7e1",
+      "platform": "2310ab69685189c366f727e6d7b22f184934a73a"
+    },
+    "fixtureAdaptation": "Only added original three skia-review fixture files and historical root manifest registration; remaining original42 payload files byte-identical except chrome.manifest fixture registration. Release ZIP untouched."
+  },
+  "presentationPhases": 3,
+  "popupViews": 1
+}

@@ -1,0 +1,212 @@
+ 0:00.09 /usr/bin/gmake -f client.mk -s
+ 0:00.46 Adding client.mk options from $MORPHOS_WORK/dev/ports/powerfox-classic/.mozconfig:
+ 0:00.46     CONFIG_GUESS=powerpc-morphos
+ 0:00.46     MOZ_OBJDIR=$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos
+ 0:00.46     OBJDIR=$MORPHOS_WORK/dev/ports/powerfox-classic/obj-morphos
+ 0:00.46     FOUND_MOZCONFIG=$MORPHOS_WORK/dev/ports/powerfox-classic/.mozconfig
+ 0:00.70 Elapsed: 0.00s; From dist/private: Kept 0 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.70 Elapsed: 0.00s; From dist/public: Kept 0 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.71 Elapsed: 0.01s; From dist/sdk: Kept 10 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.71 Elapsed: 0.01s; From dist/xpi-stage: Kept 3 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.71 Elapsed: 0.01s; From _tests: Kept 73 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.73 Elapsed: 0.03s; From dist/idl: Kept 1039 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.74 Elapsed: 0.05s; From dist/bin: Kept 157 existing; Added/updated 1764; Removed 0 files and 0 directories.
+ 0:00.81 Elapsed: 0.11s; From dist/include: Kept 4897 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:00.82 buildid.h
+ 0:00.87 source-repo.h
+ 0:00.98 application.ini.h
+ 0:01.02 Elapsed: 0.02s; From ../../dist/idl: Kept 1039 existing; Added/updated 0; Removed 0 files and 0 directories.
+ 0:01.06 browser-feeds.xpt
+ 0:01.06 browser-newtab.xpt
+ 0:01.06 browsercompsbase.xpt
+ 0:01.06 migration.xpt
+ 0:01.06 sessionstore.xpt
+ 0:01.06 shellservice.xpt
+ 0:01.06 accessibility.xpt
+ 0:01.07 alerts.xpt
+ 0:01.07 appshell.xpt
+ 0:01.07 appstartup.xpt
+ 0:01.07 autocomplete.xpt
+ 0:01.07 autoconfig.xpt
+ 0:01.07 browser-element.xpt
+ 0:01.07 caps.xpt
+ 0:01.07 captivedetect.xpt
+ 0:01.07 chrome.xpt
+ 0:01.07 commandhandler.xpt
+ 0:01.07 commandlines.xpt
+ 0:01.07 composer.xpt
+ 0:01.07 content_events.xpt
+ 0:01.07 content_html.xpt
+ 0:01.07 content_webrtc.xpt
+ 0:01.07 content_xslt.xpt
+ 0:01.07 cookie.xpt
+ 0:01.07 directory.xpt
+ 0:01.07 docshell.xpt
+ 0:01.07 dom.xpt
+ 0:01.07 dom_audiochannel.xpt
+ 0:01.10 dom_base.xpt
+ 0:01.10 dom_bindings.xpt
+ 0:01.10 dom_canvas.xpt
+ 0:01.11 dom_core.xpt
+ 0:01.15 dom_css.xpt
+ 0:01.15 dom_events.xpt
+ 0:01.15 dom_geolocation.xpt
+ 0:01.17 dom_html.xpt
+ 0:01.17 dom_json.xpt
+ 0:01.17 dom_media.xpt
+ 0:01.17 dom_network.xpt
+ 0:01.18 dom_notification.xpt
+ 0:01.18 dom_offline.xpt
+ 0:01.18 dom_permissionsettings.xpt
+ 0:01.18 dom_power.xpt
+ 0:01.18 dom_push.xpt
+ 0:01.18 dom_quota.xpt
+ 0:01.19 dom_range.xpt
+ 0:01.19 dom_security.xpt
+ 0:01.19 dom_settings.xpt
+ 0:01.19 dom_sidebar.xpt
+ 0:01.19 dom_smil.xpt
+ 0:01.19 dom_storage.xpt
+ 0:01.20 dom_stylesheets.xpt
+ 0:01.20 dom_svg.xpt
+ 0:01.20 dom_system.xpt
+ 0:01.21 dom_time.xpt
+ 0:01.22 dom_traversal.xpt
+ 0:01.22 dom_webspeechsynth.xpt
+ 0:01.22 dom_workers.xpt
+ 0:01.23 dom_xbl.xpt
+ 0:01.26 dom_xhr.xpt
+ 0:01.27 dom_xpath.xpt
+ 0:01.27 dom_xul.xpt
+ 0:01.28 editor.xpt
+ 0:01.28 downloads.xpt
+ 0:01.28 embed_base.xpt
+ 0:01.28 extensions.xpt
+ 0:01.29 exthandler.xpt
+ 0:01.29 exthelper.xpt
+ 0:01.30 fastfind.xpt
+ 0:01.30 feeds.xpt
+ 0:01.30 find.xpt
+ 0:01.30 gfx.xpt
+ 0:01.30 htmlparser.xpt
+ 0:01.30 html5.xpt
+ 0:01.30 imglib2.xpt
+ 0:01.31 inspector.xpt
+ 0:01.31 intl.xpt
+ 0:01.32 jar.xpt
+ 0:01.32 jsdebugger.xpt
+ 0:01.32 jsdownloads.xpt
+ 0:01.32 jsinspector.xpt
+ 0:01.32 layout_base.xpt
+ 0:01.33 layout_printing.xpt
+ 0:01.33 layout_xul_tree.xpt
+ 0:01.33 layout_xul.xpt
+ 0:01.33 locale.xpt
+ 0:01.34 loginmgr.xpt
+ 0:01.34 lwbrk.xpt
+ 0:01.36 mimetype.xpt
+ 0:01.37 mozfind.xpt
+ 0:01.38 necko.xpt
+ 0:01.38 necko_about.xpt
+ 0:01.38 mozintl.xpt
+ 0:01.39 necko_cache.xpt
+ 0:01.41 necko_cache2.xpt
+ 0:01.41 necko_cookie.xpt
+ 0:01.42 necko_file.xpt
+ 0:01.42 necko_dns.xpt
+ 0:01.42 necko_ftp.xpt
+ 0:01.42 necko_http.xpt
+ 0:01.42 necko_mdns.xpt
+ 0:01.42 necko_res.xpt
+ 0:01.42 necko_socket.xpt
+ 0:01.42 necko_strconv.xpt
+ 0:01.43 necko_viewsource.xpt
+ 0:01.44 necko_websocket.xpt
+ 0:01.44 necko_wyciwyg.xpt
+ 0:01.45 parentalcontrols.xpt
+ 0:01.45 pipnss.xpt
+ 0:01.45 pippki.xpt
+ 0:01.46 places.xpt
+ 0:01.46 plugin.xpt
+ 0:01.48 pref.xpt
+ 0:01.48 prefetch.xpt
+ 0:01.48 rdf.xpt
+ 0:01.48 satchel.xpt
+ 0:01.48 saxparser.xpt
+ 0:01.49 services-crypto-component.xpt
+ 0:01.49 shistory.xpt
+ 0:01.49 spellchecker.xpt
+ 0:01.50 startupcache.xpt
+ 0:01.51 storage.xpt
+ 0:01.52 toolkit_asyncshutdown.xpt
+ 0:01.53 toolkit_filewatcher.xpt
+ 0:01.53 toolkit_finalizationwitness.xpt
+ 0:01.53 toolkit_formautofill.xpt
+ 0:01.54 toolkit_osfile.xpt
+ 0:01.54 toolkit_perfmonitoring.xpt
+ 0:01.54 toolkit_xulstore.xpt
+ 0:01.54 toolkitprofile.xpt
+ 0:01.55 txmgr.xpt
+ 0:01.55 txtsvc.xpt
+ 0:01.56 uconv.xpt
+ 0:01.57 unicharutil.xpt
+ 0:01.57 update.xpt
+ 0:01.58 uriloader.xpt
+ 0:01.58 urlformatter.xpt
+ 0:01.59 webBrowser_core.xpt
+ 0:01.60 webbrowserpersist.xpt
+ 0:01.60 webvtt.xpt
+ 0:01.61 widget.xpt
+ 0:01.61 windowds.xpt
+ 0:01.61 windowwatcher.xpt
+ 0:01.62 xpcom_base.xpt
+ 0:01.62 xpcom_components.xpt
+ 0:01.62 xpcom_ds.xpt
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 warning: [const] doesn't make sense on builtin types., <class 'xpidl.xpidl.BuiltinLocation'>
+ 0:01.62 xpcom_io.xpt
+ 0:01.62 xpcom_system.xpt
+ 0:01.63 xpcom_threads.xpt
+ 0:01.63 xpcom_xpti.xpt
+ 0:01.64 xul.xpt
+ 0:01.64 xpconnect.xpt
+ 0:01.64 xulapp.xpt
+ 0:01.64 xultmpl.xpt
+ 0:01.65 zipwriter.xpt
+ 0:02.01 libmozavcodec.a.desc
+ 0:02.07 libdom_media_platforms_ffmpeg_ffvpx.a.desc
+ 0:02.12 libxul_s.a
+ 0:08.85 libxul_s.a.desc
+ 0:08.91 cc1plus: warning: -fPIC is unsupported
+ 0:09.15 $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp:42:26: warning: '__stack' initialized and declared 'extern'
+ 0:09.15    42 | extern "C" unsigned long __stack = 16 * 1024 * 1024;
+ 0:09.15       |                          ^~~~~~~
+ 0:09.15 $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp: In function 'int main(int, char**, char**)':
+ 0:09.15 Warning: -Wunused-but-set-variable in $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp: variable 'start' set but not used
+ 0:09.15 $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp:403:22: warning: variable 'start' set but not used [-Wunused-but-set-variable]
+ 0:09.15   403 |   mozilla::TimeStamp start = mozilla::TimeStamp::Now();
+ 0:09.15       |                      ^~~~~
+ 0:09.18 $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp: At global scope:
+ 0:09.18 Warning: -Wunused-function in $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp: 'bool FileExists(const char*)' defined but not used
+ 0:09.18 $MORPHOS_WORK/dev/ports/powerfox-classic/basilisk/app/nsBrowserApp.cpp:282:1: warning: 'bool FileExists(const char*)' defined but not used [-Wunused-function]
+ 0:09.18   282 | FileExists(const char *path)
+ 0:09.18       | ^~~~~~~~~~
+ 0:09.23 powerfox
+ 0:14.57 $MORPHOS_WORK/dev/toolchain/.pkg/gg/lib/gcc-lib/ppc-morphos/15.2.0/../../../../ppc-morphos/bin/ld: warning: -z text ignored.
+ 0:21.22 Packaging quitter@mozilla.org.xpi...
+ 0:21.30 1517 compiler warnings present.
+ 0:21.39 Your build was successful!
+
+Checking for un-preprocessed files... Done!
+To view resource usage of the build, run |mach resource-usage|.
+To take your build for a test drive, run: |mach run|

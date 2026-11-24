@@ -1,0 +1,236 @@
+[
+  {
+    "phase": "initial",
+    "screenshot": "resize-initial.ppm",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "samples": {
+      "orange": {
+        "point": [
+          200,
+          350
+        ],
+        "expected": [
+          249,
+          162,
+          59
+        ],
+        "actual": [
+          249,
+          162,
+          59
+        ],
+        "pass": true
+      },
+      "teal": {
+        "point": [
+          650,
+          350
+        ],
+        "expected": [
+          66,
+          197,
+          202
+        ],
+        "actual": [
+          66,
+          197,
+          202
+        ],
+        "pass": true
+      },
+      "blue": {
+        "point": [
+          3,
+          200
+        ],
+        "expected": [
+          0,
+          96,
+          176
+        ],
+        "actual": [
+          0,
+          96,
+          176
+        ],
+        "pass": true
+      },
+      "background": {
+        "point": [
+          300,
+          200
+        ],
+        "expected": [
+          242,
+          242,
+          242
+        ],
+        "actual": [
+          242,
+          242,
+          242
+        ],
+        "pass": true
+      }
+    }
+  },
+  {
+    "phase": "shrink",
+    "screenshot": "resize-shrink.ppm",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "samples": {
+      "orange": {
+        "point": [
+          200,
+          350
+        ],
+        "expected": [
+          249,
+          162,
+          59
+        ],
+        "actual": [
+          249,
+          162,
+          59
+        ],
+        "pass": true
+      },
+      "teal": {
+        "point": [
+          550,
+          350
+        ],
+        "expected": [
+          66,
+          197,
+          202
+        ],
+        "actual": [
+          66,
+          197,
+          202
+        ],
+        "pass": true
+      },
+      "blue": {
+        "point": [
+          3,
+          200
+        ],
+        "expected": [
+          0,
+          96,
+          176
+        ],
+        "actual": [
+          0,
+          96,
+          176
+        ],
+        "pass": true
+      },
+      "background": {
+        "point": [
+          300,
+          200
+        ],
+        "expected": [
+          242,
+          242,
+          242
+        ],
+        "actual": [
+          242,
+          242,
+          242
+        ],
+        "pass": true
+      }
+    }
+  },
+  {
+    "phase": "grow",
+    "screenshot": "resize-grow.ppm",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "samples": {
+      "orange": {
+        "point": [
+          200,
+          350
+        ],
+        "expected": [
+          249,
+          162,
+          59
+        ],
+        "actual": [
+          249,
+          162,
+          59
+        ],
+        "pass": true
+      },
+      "teal": {
+        "point": [
+          850,
+          350
+        ],
+        "expected": [
+          66,
+          197,
+          202
+        ],
+        "actual": [
+          66,
+          197,
+          202
+        ],
+        "pass": true
+      },
+      "blue": {
+        "point": [
+          3,
+          200
+        ],
+        "expected": [
+          0,
+          96,
+          176
+        ],
+        "actual": [
+          0,
+          96,
+          176
+        ],
+        "pass": true
+      },
+      "background": {
+        "point": [
+          300,
+          200
+        ],
+        "expected": [
+          242,
+          242,
+          242
+        ],
+        "actual": [
+          242,
+          242,
+          242
+        ],
+        "pass": true
+      }
+    }
+  }
+]

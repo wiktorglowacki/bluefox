@@ -1,0 +1,35 @@
+{
+  "controller": "/tmp/window-snapshot-browser-5f469077ff-ctrl",
+  "qemu": {
+    "bytes": 67912488,
+    "sha256": "e29e637dd921381f5471acc6f60d588e3d51d6dcdf5baf3e82dd0d76cd8d53e4"
+  },
+  "cpu": "G4",
+  "machine": "mac99",
+  "network": "none",
+  "audio": "none",
+  "boundSeconds": 600,
+  "images": {
+    "$MORPHOS_WORK/dev/notes/release-g4-2310-2026-10-29/native-r1/xfer.img": {
+      "device": 50,
+      "inode": 42347548,
+      "size": 550535168,
+      "mtimeNS": 1793283180951891393,
+      "mode": 420
+    },
+    "$MORPHOS_WORK/dev/notes/release-g4-2310-2026-10-29/native-r1/data.img": {
+      "device": 50,
+      "inode": 42347473,
+      "size": 34359738368,
+      "mtimeNS": 1793052278038418429,
+      "mode": 420
+    },
+    "$MORPHOS_WORK/dev/notes/release-g4-2310-2026-10-29/native-r1/system.qcow2": {
+      "device": 50,
+      "inode": 42347469,
+      "size": 1179648,
+      "mtimeNS": 1793052302975482553,
+      "mode": 420
+    }
+  }
+}

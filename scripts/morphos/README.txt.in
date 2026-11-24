@@ -1,0 +1,49 @@
+PowerFox Classic for MorphOS - {MODE}
+====================================
+Build ID: {BUILD_ID}
+Application commit: {APPLICATION_COMMIT}
+Platform commit: {PLATFORM_COMMIT}
+JavaScript backend: {BACKEND}
+
+Experimental testing package. Selected functions have been tested in a
+MorphOS VM and on an X5000. Smooth sound and usable video remain unresolved.
+
+Requirements
+------------
+MorphOS/PowerPC, working native OS services and TCP/IP networking,
+AHI audio, random.library version 2 or newer, and installed system fonts.
+Use a writable native filesystem supporting file record locks for profiles.
+
+Starting and profiles
+---------------------
+Extract each variant into a separate drawer. In a MorphOS Shell, CD into
+the extracted drawer containing powerfox and RunPowerFox, then execute:
+  Execute RunPowerFox
+
+The launcher creates Profiles/Testing in that drawer and runs synchronously:
+  powerfox -no-remote -profile PROGDIR:Profiles/Testing
+Console logs pf.out and pf.err are written beside the executable and replaced
+on each launch. Keep the extracted drawer on a writable disk.
+The Shell waits until the browser exits. Profile data persists in that drawer.
+No user profile is included. Keep the variants and their profiles separate.
+This version fixes typed-array byte order: start with a fresh testing profile.
+Keep older Profiles drawers as backups; do not copy them into these packages,
+because stored web-app typed-array data may use the previous byte order.
+Close the browser before replacing any application files.
+
+Clear any previously configured XRE_PROFILE_PATH and XRE_PROFILE_LOCAL_PATH
+overrides before launch so they cannot redirect the testing profile.
+
+Modes
+-----
+JIT uses the PowerPC JIT backend with a 32 MiB executable arena. Its launcher
+unsets local PF_NOJIT and sets local PF_JIT=2. If ENV:PF_NOJIT exists, it refuses
+to start and asks you to clear that override before choosing JIT mode.
+No-JIT is a separate --disable-ion build with the NONE backend; its launcher
+sets local PF_NOJIT=1 and PF_JIT=0. Neither launcher writes global ENV settings.
+
+Known limit
+-----------
+Ordinary YouTube tests still stall near 60 seconds despite early video/audio.
+Full YouTube playback remains unresolved. See NOTICES.txt and LICENSES/ for
+the retained licenses and credits. Archive manifests identify the exact files.

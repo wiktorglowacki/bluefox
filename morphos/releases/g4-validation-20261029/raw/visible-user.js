@@ -1,0 +1,9 @@
+user_pref("browser.dom.window.dump.enabled",true);
+user_pref("browser.shell.checkDefaultBrowser",false);
+user_pref("extensions.installDistroAddons",false);
+user_pref("javascript.options.ion.offthread_compilation",false);
+user_pref("javascript.options.parallel_parsing",false);
+user_pref("browser.startup.page",0);
+user_pref("browser.startup.homepage","about:blank");
+user_pref("media.autoplay.enabled",true);
+user_pref("media.mediasource.enabled",true);
