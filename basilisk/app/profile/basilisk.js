@@ -391,10 +391,12 @@ pref("browser.search.reset.enabled", true);
 pref("browser.sessionhistory.max_entries", 50);
 #ifdef XP_MORPHOS
 // Keep up to two pages in the Back/Forward cache. The automatic default (-1) sizes the
-// cache from PR_GetPhysicalMemorySize(), which has no MorphOS branch and returns 0, so
-// it came out as 0 and every Back/Forward reloaded the page. Two is what the cache
-// gives a 128 MB machine; measured against the 448 MB JS heap before shipping (57.1).
+// cache from PR_GetPhysicalMemorySize(), which would over-allocate on MorphOS's unpaged
+// 32-bit address space; two pages is measured against the 448 MB JS heap (57.1).
 pref("browser.sessionhistory.max_total_viewers", 2);
+// Cap the decoded image SurfaceCache at 128 MB so PR_GetPhysicalMemorySize() reporting
+// 2 GB on an unpaged X5000 does not let it claim 512 MB.
+pref("image.mem.surfacecache.max_size_kb", 131072);
 // WebGL through TinyGL on by default from 57.2 (owner). The engine default in all.js stays false.
 pref("morphos.webgl.enabled", true);
 #endif
