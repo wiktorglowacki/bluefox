@@ -78,3 +78,6 @@ projects/*
 # MorphOS port working files
 /logs/
 /morphos-bringup*.patch
+# Keep benchmark and experiment archives in their separate Gitea-only repo
+morphos/benchmarks/
+morphos/experiments/
