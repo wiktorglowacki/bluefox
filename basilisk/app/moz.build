@@ -51,12 +51,13 @@ else:
     # platform LDFLAGS) then becomes the "entry" and faults instantly.  The
     # engine binary needs no build-id.
     LDFLAGS += ['-Wl,--build-id=none']
-    SOURCES += ['MorphOSAllocWrap.c']
-    # Allocation tracer (mfbt/MorphOSAllocTrace.c): route the allocator
-    # through it.  A pass-through unless PF_ALLOCTRACE=<file> is set.
-    LDFLAGS += ['-Wl,' + ','.join('--wrap=' + f for f in (
-        'malloc', 'calloc', 'realloc', 'free',
-        'memalign', 'aligned_alloc', 'posix_memalign'))]
+    if CONFIG['MOZ_DEBUG']:
+        SOURCES += ['MorphOSAllocWrap.c']
+        # Allocation tracer (mfbt/MorphOSAllocTrace.c): route the allocator
+        # through it.  A pass-through unless PF_ALLOCTRACE=<file> is set.
+        LDFLAGS += ['-Wl,' + ','.join('--wrap=' + f for f in (
+            'malloc', 'calloc', 'realloc', 'free',
+            'memalign', 'aligned_alloc', 'posix_memalign'))]
     # Path guard (mfbt/MorphOSCompat.c, MorphOSPathIsSafe): a path whose
     # volume part cannot be a DOS name fails with ENOENT, and it and unknown
     # volumes are logged with their callers (bluefox-paths.log).

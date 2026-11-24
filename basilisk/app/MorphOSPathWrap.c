@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
+extern volatile int gMorphOSPathGuardOn;
 int MorphOSPathIsSafe(const char* aPath, const char* aWhat);
 int MorphOSEnvNameIsSafe(const char* aName, const char* aWhat);
 void MorphOSPathFailed(const char* aPath, const char* aWhat);
@@ -25,6 +26,9 @@ char* __real_getenv(const char*);
 char*
 __wrap_getenv(const char* name)
 {
+  if (__builtin_expect(!gMorphOSPathGuardOn, 1)) {
+    return __real_getenv(name);
+  }
   return MorphOSEnvNameIsSafe(name, "getenv") ? __real_getenv(name) : NULL;
 }
 
@@ -45,16 +49,21 @@ int __real_truncate(const char*, off_t);
 /* Ask the guard, make the call, and tell the guard when it failed (it then
  * looks at IoErr() for "volume not known").  All of it is a no-op unless
  * MOZ_MORPHOS_PATH_GUARD=1. */
-#define GUARDED(type, failed, what, path, call) \
-  type result;                                   \
-  if (!MorphOSPathIsSafe(path, what)) {          \
-    return failed;                               \
-  }                                              \
-  result = call;                                 \
-  if (result == failed) {                        \
-    MorphOSPathFailed(path, what);               \
-  }                                              \
-  return result
+#define GUARDED(type, failed, what, path, call)    \
+  do {                                             \
+    type result;                                   \
+    if (__builtin_expect(!gMorphOSPathGuardOn, 1)) { \
+      return call;                                 \
+    }                                              \
+    if (!MorphOSPathIsSafe(path, what)) {          \
+      return failed;                               \
+    }                                              \
+    result = call;                                 \
+    if (result == failed) {                        \
+      MorphOSPathFailed(path, what);               \
+    }                                              \
+    return result;                                 \
+  } while (0)
 
 int
 __wrap_open(const char* path, int flags, ...)
@@ -115,6 +124,9 @@ int
 __wrap_rename(const char* from, const char* to)
 {
   int result;
+  if (__builtin_expect(!gMorphOSPathGuardOn, 1)) {
+    return __real_rename(from, to);
+  }
   if (!MorphOSPathIsSafe(from, "rename") || !MorphOSPathIsSafe(to, "rename-to")) {
     return -1;
   }
