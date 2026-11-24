@@ -11,7 +11,13 @@ SOURCES += [
     'nsModule.cpp',
 ]
 
-XPCOMBinaryComponent('browsercomps')
+if CONFIG['OS_TARGET'] == 'MorphOS':
+    # MorphOS cannot link -shared output as a POSIX DSO; fold the component
+    # into libxul and register it statically via NSMODULE_DEFN (see
+    # DSO-AUDIT.md section 4.4).  Verify the module is found at runtime.
+    FINAL_LIBRARY = 'xul'
+else:
+    XPCOMBinaryComponent('browsercomps')
 
 LOCAL_INCLUDES += [
     '../about',

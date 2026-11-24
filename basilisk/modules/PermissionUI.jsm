@@ -253,6 +253,7 @@ this.PermissionPromptPrototype = {
   prompt() {
     let chromeWin = this.browser.ownerGlobal;
     if (!chromeWin.PopupNotifications) {
+      this.cancel();
       return;
     }
 
@@ -568,3 +569,63 @@ DesktopNotificationPermissionPrompt.prototype = {
 
 PermissionUI.DesktopNotificationPermissionPrompt =
   DesktopNotificationPermissionPrompt;
+
+/**
+ * Creates a PermissionPrompt for a nsIContentPermissionRequest for
+ * the persistent-storage API (navigator.storage.persist()).
+ *
+ * @param request (nsIContentPermissionRequest)
+ *        The request for a permission from content.
+ */
+function PersistentStoragePermissionPrompt(request) {
+  this.request = request;
+}
+
+PersistentStoragePermissionPrompt.prototype = {
+  __proto__: PermissionPromptForRequestPrototype,
+
+  get permissionKey() {
+    return "persistent-storage";
+  },
+
+  get notificationID() {
+    return "persistent-storage";
+  },
+
+  get anchorID() {
+    return "persistent-storage-notification-icon";
+  },
+
+  get message() {
+    return gBrowserBundle.GetStringFromName("persistentStorage.storeData");
+  },
+
+  // ponytail: both answers are remembered for the site (upstream's "Remember
+  // this decision" checkbox, checked by default); Page Info and the site
+  // identity panel reset it. No prompt comes in private browsing (engine).
+  // A file: answer lasts only until quit: no permission UI shows file: URIs.
+  get promptActions() {
+    let expireType = this.principal.URI.schemeIs("file") ?
+                     Ci.nsIPermissionManager.EXPIRE_SESSION : null;
+    return [
+      {
+        label: gBrowserBundle.GetStringFromName("persistentStorage.allow"),
+        accessKey:
+          gBrowserBundle.GetStringFromName("persistentStorage.allow.accesskey"),
+        action: Ci.nsIPermissionManager.ALLOW_ACTION,
+        expireType,
+      },
+      {
+        label: gBrowserBundle.GetStringFromName("persistentStorage.dontAllow"),
+        accessKey:
+          gBrowserBundle.GetStringFromName("persistentStorage.dontAllow.accesskey"),
+        // Must stay DENY_ACTION: a null action means allow in prompt().
+        action: Ci.nsIPermissionManager.DENY_ACTION,
+        expireType,
+      },
+    ];
+  },
+};
+
+PermissionUI.PersistentStoragePermissionPrompt =
+  PersistentStoragePermissionPrompt;

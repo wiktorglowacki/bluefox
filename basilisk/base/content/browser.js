@@ -22,7 +22,9 @@ Cu.import("resource://gre/modules/NotificationDB.jsm");
   ["Deprecated", "resource://gre/modules/Deprecated.jsm"],
   ["E10SUtils", "resource:///modules/E10SUtils.jsm"],
   ["FormValidationHandler", "resource:///modules/FormValidationHandler.jsm"],
+#ifdef MOZ_GMP
   ["GMPInstallManager", "resource://gre/modules/GMPInstallManager.jsm"],
+#endif
   ["LightweightThemeManager", "resource://gre/modules/LightweightThemeManager.jsm"],
   ["Log", "resource://gre/modules/Log.jsm"],
   ["LoginManagerParent", "resource://gre/modules/LoginManagerParent.jsm"],
@@ -810,7 +812,7 @@ function _loadURIWithFlags(browser, uri, params) {
   let flags = params.flags || 0;
   let referrer = params.referrerURI;
   let referrerPolicy = ('referrerPolicy' in params ? params.referrerPolicy :
-                        Ci.nsIHttpChannel.REFERRER_POLICY_DEFAULT);
+                        Ci.nsIHttpChannel.REFERRER_POLICY_UNSET);
   let postData = params.postData;
 
   let wasRemote = browser.isRemoteBrowser;
@@ -1087,7 +1089,7 @@ var gBrowserInit = {
           }
         }
         let referrerPolicy = (window.arguments[5] != undefined ?
-            window.arguments[5] : Ci.nsIHttpChannel.REFERRER_POLICY_DEFAULT);
+            window.arguments[5] : Ci.nsIHttpChannel.REFERRER_POLICY_UNSET);
         loadURI(uriToLoad, referrerURI, window.arguments[3] || null,
                 window.arguments[4] || false, referrerPolicy,
                 // pass the origin principal (if any) and force its use to create
@@ -1267,6 +1269,7 @@ var gBrowserInit = {
       Cu.reportError("Could not end startup crash tracking: " + ex);
     }
 
+#ifdef MOZ_GMP
     // Delay this a minute because there's no rush
     setTimeout(() => {
       this.gmpInstallManager = new GMPInstallManager();
@@ -1274,6 +1277,7 @@ var gBrowserInit = {
       // can check the log.
       this.gmpInstallManager.simpleCheckAndInstall().then(null, () => {});
     }, 1000 * 60);
+#endif
 
     SessionStore.promiseInitialized.then(() => {
       // Bail out if the window has been closed in the meantime.
@@ -1414,9 +1418,11 @@ var gBrowserInit = {
         Cu.reportError(ex);
       }
 
+#ifdef MOZ_GMP
       if (this.gmpInstallManager) {
         this.gmpInstallManager.uninit();
       }
+#endif
 
       BrowserOffline.uninit();
       IndexedDBPromptHelper.uninit();
@@ -4356,6 +4362,12 @@ var TabsProgressListener = {
     if (!aWebProgress.isTopLevel)
       return;
 
+    // about:home talks to chrome over the message manager, so AboutHome's
+    // listeners have to be in place before the page runs; register them when
+    // the page is created instead of on every startup.
+    if (aLocationURI && aLocationURI.spec == "about:home")
+      AboutHome.init();
+
     // Only need to call locationChange if the PopupNotifications object
     // for this window has already been initialized (i.e. its getter no
     // longer exists)
@@ -4455,7 +4467,7 @@ nsBrowserAccess.prototype = {
 
     let referrer = aOpener ? makeURI(aOpener.location.href) : null;
     let triggeringPrincipal = null;
-    let referrerPolicy = Ci.nsIHttpChannel.REFERRER_POLICY_DEFAULT;
+    let referrerPolicy = Ci.nsIHttpChannel.REFERRER_POLICY_UNSET;
     if (aOpener && aOpener.document) {
       referrerPolicy = aOpener.document.referrerPolicy;
       triggeringPrincipal = aOpener.document.nodePrincipal;

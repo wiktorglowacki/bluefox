@@ -50,6 +50,20 @@
               name="layout.spellcheckDefault"
               type="int"/>
 
+  <!-- YouTube watch-page savings -->
+  <preference id="bluefox.youtube.skipComments"
+              name="bluefox.youtube.skipComments"
+              type="bool"/>
+  <preference id="bluefox.youtube.skipRelated"
+              name="bluefox.youtube.skipRelated"
+              type="bool"/>
+  <preference id="bluefox.youtube.skipShorts"
+              name="bluefox.youtube.skipShorts"
+              type="bool"/>
+  <preference id="bluefox.youtube.skipHoverPreview"
+              name="bluefox.youtube.skipHoverPreview"
+              type="bool"/>
+
   <!-- Network tab -->
   <preference id="network.dns.prefetch"
               name="network.dns.disablePrefetch"
@@ -70,7 +84,11 @@
               type="bool"/>
 
  <!-- Update tab -->
-#ifdef MOZ_UPDATER
+<!-- MorphOS builds do not ship the update service (see
+     installer/package-manifest.in), so the application-update widgets and the
+     code that drives them must be compiled out as well; a missing service
+     makes gAdvancedPane.init() throw and leaves the whole pane empty. -->
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
   <preference id="app.update.enabled"
               name="app.update.enabled"
               type="bool"/>
@@ -183,16 +201,44 @@
                   label="&useSmoothScrolling.label;"
                   accesskey="&useSmoothScrolling.accesskey;"
                   preference="general.smoothScroll"/>
+<!-- MorphOS has no accelerated compositing (gfxPlatform::AccelerateLayersByDefault()
+     is false, so this pref can never enable anything here). The hardware
+     acceleration MorphOS does have is the Skia GPU window lane, switched in the
+     PowerFox pane; leaving this checkbox visible would tell the user it is off
+     while pages paint on the GPU. -->
+#ifndef XP_MORPHOS
         <checkbox id="allowHWAccel"
                   label="&allowHWAccel.label;"
                   accesskey="&allowHWAccel.accesskey;"
                   preference="layers.acceleration.enabled"/>
+#endif
         <checkbox id="checkSpelling"
                   label="&checkSpelling.label;"
                   accesskey="&checkSpelling.accesskey;"
                   onsyncfrompreference="return gAdvancedPane.readCheckSpelling();"
                   onsynctopreference="return gAdvancedPane.writeCheckSpelling();"
                   preference="layout.spellcheckDefault"/>
+      </groupbox>
+      <!-- YouTube -->
+      <groupbox id="youtubeGroup" align="start">
+        <caption><label>&youtubeGroup.label;</label></caption>
+
+        <checkbox id="skipYouTubeComments"
+                  label="&youtubeSkipComments.label;"
+                  accesskey="&youtubeSkipComments.accesskey;"
+                  preference="bluefox.youtube.skipComments"/>
+        <checkbox id="skipYouTubeRelated"
+                  label="&youtubeSkipRelated.label;"
+                  accesskey="&youtubeSkipRelated.accesskey;"
+                  preference="bluefox.youtube.skipRelated"/>
+        <checkbox id="skipYouTubeShorts"
+                  label="&youtubeSkipShorts.label;"
+                  accesskey="&youtubeSkipShorts.accesskey;"
+                  preference="bluefox.youtube.skipShorts"/>
+        <checkbox id="skipYouTubeHoverPreview"
+                  label="&youtubeSkipHoverPreview.label;"
+                  accesskey="&youtubeSkipHoverPreview.accesskey;"
+                  preference="bluefox.youtube.skipHoverPreview"/>
       </groupbox>
     </tabpanel>
 
@@ -287,7 +333,7 @@
 
     <!-- Update -->
     <tabpanel id="updatePanel" orient="vertical">
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
       <groupbox id="updateApp" align="start">
         <caption><label>&updateApp.label;</label></caption>
         <radiogroup id="updateRadioGroup" align="start">

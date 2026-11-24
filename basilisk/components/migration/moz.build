@@ -27,4 +27,8 @@ EXTRA_PP_JS_MODULES += [
     'MigrationUtils.jsm',
 ]
 
-FINAL_LIBRARY = 'browsercomps'
+if CONFIG['OS_TARGET'] == 'MorphOS':
+    # MorphOS folds browsercomps into libxul (see DSO-AUDIT.md section 4.4).
+    FINAL_LIBRARY = 'xul'
+else:
+    FINAL_LIBRARY = 'browsercomps'

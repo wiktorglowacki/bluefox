@@ -54,12 +54,18 @@
   }
 
   function startPipeWithReader(source, writable, options) {
-    var reader = source.getReader();
-    var writer = writable.getWriter();
     var preventClose = options && options.preventClose;
     var preventAbort = options && options.preventAbort;
     var preventCancel = options && options.preventCancel;
     var signal = options && options.signal;
+    var reader = source.getReader();
+    var writer;
+    try {
+      writer = writable.getWriter();
+    } catch (error) {
+      releaseLocks();
+      throw error;
+    }
     var abortHandler = null;
 
     function safeReleaseLock(stream, maybeReader, lockedProp) {

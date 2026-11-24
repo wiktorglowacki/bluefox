@@ -125,6 +125,13 @@ var gBrowserThumbnails = {
   },
 
   get _topSiteURLs() {
+    // Until the new tab page has populated the link cache there is nothing to
+    // store thumbnails for, and asking for links would connect to Places in
+    // the middle of the first navigation. getLinks() would only return the
+    // pinned links in that state, so skip the whole thing.
+    if (!NewTabUtils.initialized)
+      return [];
+
     return NewTabUtils.links.getLinks().reduce((urls, link) => {
       if (link)
         urls.push(link.url);

@@ -21,27 +21,45 @@ var gAdvancedPane = {
               .addEventListener(aEventType, aCallback.bind(gAdvancedPane));
     }
 
+    // Optional subsystems (cache, offline apps, update) must not be able to
+    // leave the pane blank: preferences.js only hides the other categories
+    // and shows this one after init() returns, so one throw leaves an empty
+    // pane.  Log and continue instead.
+    function guarded(fn)
+    {
+      try {
+        fn.call(gAdvancedPane);
+      } catch (e) {
+        Components.utils.reportError("Advanced pane init step failed: " + e);
+      }
+    }
+
     this._inited = true;
     var advancedPrefs = document.getElementById("advancedPrefs");
 
     var preference = document.getElementById("browser.preferences.advanced.selectedTabIndex");
-    if (preference.value !== null)
-        advancedPrefs.selectedIndex = preference.value;
+    if (preference.value !== null) {
+      // The tab set differs per platform (no Data Choices without
+      // MOZ_DATA_REPORTING, no application update on MorphOS) while the stored
+      // index comes from whatever build wrote it last.
+      advancedPrefs.selectedIndex =
+        Math.max(0, Math.min(preference.value, advancedPrefs.tabs.childNodes.length - 1));
+    }
 
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
     let onUnload = function () {
       window.removeEventListener("unload", onUnload, false);
       Services.prefs.removeObserver("app.update.", this);
     }.bind(this);
     window.addEventListener("unload", onUnload, false);
     Services.prefs.addObserver("app.update.", this, false);
-    this.updateReadPrefs();
+    guarded(this.updateReadPrefs);
 #endif
-    this.updateOfflineApps();
-    this.updateOnScreenKeyboardVisibility();
-    this.updateCacheSizeInputField();
-    this.updateActualCacheSize();
-    this.updateActualAppCacheSize();
+    guarded(this.updateOfflineApps);
+    guarded(this.updateOnScreenKeyboardVisibility);
+    guarded(this.updateCacheSizeInputField);
+    guarded(this.updateActualCacheSize);
+    guarded(this.updateActualAppCacheSize);
 
     setEventListener("layers.acceleration.enabled", "change",
                      gAdvancedPane.updateHardwareAcceleration);
@@ -63,7 +81,7 @@ var gAdvancedPane = {
             .style.height = bundlePrefs.getString("offlineAppsList.height");
     setEventListener("offlineAppsListRemove", "command",
                      gAdvancedPane.removeOfflineApp);
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
     setEventListener("updateRadioGroup", "command",
                      gAdvancedPane.updateWritePrefs);
     setEventListener("showUpdateHistory", "command",
@@ -578,7 +596,7 @@ var gAdvancedPane = {
    */
   updateReadPrefs: function ()
   {
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
     var enabledPref = document.getElementById("app.update.enabled");
     var autoPref = document.getElementById("app.update.auto");
     var radiogroup = document.getElementById("updateRadioGroup");
@@ -605,7 +623,7 @@ var gAdvancedPane = {
    */
   updateWritePrefs: function ()
   {
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
     var enabledPref = document.getElementById("app.update.enabled");
     var autoPref = document.getElementById("app.update.auto");
     var radiogroup = document.getElementById("updateRadioGroup");
@@ -664,7 +682,7 @@ var gAdvancedPane = {
   },
 
   observe: function (aSubject, aTopic, aData) {
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
     switch (aTopic) {
       case "nsPref:changed":
         this.updateReadPrefs();

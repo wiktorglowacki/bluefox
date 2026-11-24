@@ -20,7 +20,11 @@
 #include "nsDirectoryServiceUtils.h"
 #include "mozilla/ModuleUtils.h"
 #include "nsServiceManagerUtils.h"
+#ifdef MOZILLA_INTERNAL_API
+#include "nsString.h"
+#else
 #include "nsStringAPI.h"
+#endif
 #include "nsXULAppAPI.h"
 #include "nsIPrefLocalizedString.h"
 

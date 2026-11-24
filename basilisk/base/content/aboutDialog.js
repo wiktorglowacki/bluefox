@@ -12,6 +12,14 @@ function init(aEvent)
   if (aEvent.target != document)
     return;
 
+#ifdef XP_MORPHOS
+  /* The window is created at the widget's default size, so the branding
+   * background ends partway down and the rest of the window is empty grey.
+   * Size it here, before the update setup below: that setup reads prefs this
+   * build does not ship and throws, so nothing after it would run. */
+  window.sizeToContent();
+#endif
+
   try {
     var distroId = Services.prefs.getCharPref("distribution.id");
     if (distroId) {

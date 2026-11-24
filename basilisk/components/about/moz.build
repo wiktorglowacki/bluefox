@@ -11,7 +11,11 @@ SOURCES += [
     'AboutRedirector.cpp',
 ]
 
-FINAL_LIBRARY = 'browsercomps'
+if CONFIG['OS_TARGET'] == 'MorphOS':
+    # MorphOS folds browsercomps into libxul (see DSO-AUDIT.md section 4.4).
+    FINAL_LIBRARY = 'xul'
+else:
+    FINAL_LIBRARY = 'browsercomps'
 
 LOCAL_INCLUDES += [
     '../build',

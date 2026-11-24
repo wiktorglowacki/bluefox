@@ -24,6 +24,12 @@
   <preference id="javascript.options.baselinejit"
               name="javascript.options.baselinejit"
               type="bool"/>
+  <preference id="bluefox.content.darkMode"
+              name="bluefox.content.darkMode"
+              type="bool"/>
+  <preference id="morphos.gpu.acceleration"
+              name="morphos.gpu.acceleration"
+              type="bool"/>
 </preferences>
 
 <stringbundle id="powerFoxBundle"
@@ -33,7 +39,7 @@
       class="header"
       hidden="true"
       data-category="panePowerfox">
-  <label class="header-name" flex="1">PowerFox</label>
+  <label class="header-name" flex="1">&brandShortName;</label>
   <button class="help-button"
           aria-label="&helpButton.label;"/>
 </hbox>
@@ -97,6 +103,26 @@
       <spacer flex="1"/>
       <button id="siteSpecificUAs" label="&TFFsiteSpecificUAs.label;"/>
   </hbox>
+</groupbox>
+
+<groupbox id="darkModeGroup" data-category="panePowerfox" hidden="true">
+  <caption><label>&TFFdarkMode.title;</label></caption>
+  <vbox>
+      <checkbox id="darkModeCheckbox"
+                label="&TFFdarkMode.label;"
+                preference="bluefox.content.darkMode"/>
+      <description>&TFFdarkMode.prompt;</description>
+  </vbox>
+</groupbox>
+
+<groupbox id="gpuGroup" data-category="panePowerfox" hidden="true">
+  <caption><label>&TFFgraphics.title;</label></caption>
+  <vbox>
+      <checkbox id="gpuAccelerationCheckbox"
+                label="&TFFgpuAcceleration.label;"
+                preference="morphos.gpu.acceleration"/>
+      <description>&TFFgpuAcceleration.prompt;</description>
+  </vbox>
 </groupbox>
 
 <groupbox id="autoRVGroup" data-category="panePowerfox" hidden="true">

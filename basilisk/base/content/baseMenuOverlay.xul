@@ -42,7 +42,12 @@
           accesskey="&helpMenu.accesskey;">
 #endif
       <menupopup id="menu_HelpPopup" onpopupshowing="buildHelpMenu();">
+        <!-- PowerFox: the three online items below resolve against Mozilla's
+             support site (the Help tab is titled "Firefox Help"). Hidden, not
+             deleted, until they open https://powerfox.morphos.me. The local
+             Troubleshooting Information and About items stay. -->
         <menuitem id="menu_openHelp"
+                  hidden="true"
                   oncommand="openHelpLink('firefox-help')"
                   onclick="checkForMiddleClick(this, event);"
                   label="&productHelp2.label;"
@@ -53,6 +58,7 @@
                   />
 #endif
         <menuitem id="menu_keyboardShortcuts"
+                  hidden="true"
                   oncommand="openHelpLink('keyboard-shortcuts')"
                   onclick="checkForMiddleClick(this, event);"
                   label="&helpKeyboardShortcuts.label;"
@@ -63,6 +69,7 @@
                   oncommand="openTroubleshootingPage()"
                   onclick="checkForMiddleClick(this, event);"/>
         <menuitem id="feedbackPage"
+                  hidden="true"
                   accesskey="&helpFeedbackPage.accesskey;"
                   label="&helpFeedbackPage.label;"
                   oncommand="openFeedbackPage()"

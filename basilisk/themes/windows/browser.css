@@ -2415,3 +2415,9 @@ notification.pluginVulnerable > .notification-inner > .messageCloseButton {
   padding-top: .9167em;
   padding-bottom: .9167em;
 }
+
+/* MorphOS: restate the arrow-panel decoration; see morphosPanels.inc.css and
+ * the note there about the skin never reaching this window. */
+%ifdef XP_MORPHOS
+%include morphosPanels.inc.css
+%endif

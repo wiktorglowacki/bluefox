@@ -22,6 +22,14 @@ This directory contains a minimal, built-in userscript loader used to ship polyf
 - `transformstream-polyfill.user.js`: minimal TransformStream polyfill backed by ReadableStream with a lightweight WritableStream shim. It exposes `window.__internalUserscriptsTransformStreamPolyfill = true` for verification.
 - `webauthn-microsoft-shim.user.js`: Microsoft-domain WebAuthn capability shim that reports WebAuthn as unsupported by providing rejecting `navigator.credentials.create/get` stubs (when `navigator.credentials` is missing) and a `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` fallback that resolves `false`. It exposes `window.__internalUserscriptsWebAuthnMicrosoftShim = true` for verification.
 
+## Stream cleanup checks
+
+From the repository root, run `node scripts/test-stream-acquisition.js` for
+failed reader/writer acquisition, throwing option getters and normal delivery
+through both pumps. Run `node scripts/test-pipeto-rejection.js` for rejection
+values, shutdown ordering and the focused abort checks. These use Node's real
+Streams; they are focused regressions, not full Streams conformance.
+
 ## Adding new polyfills
 1. Drop a `*.user.js` file into `bundled-scripts/` with the appropriate header.
 2. List it in `moz.build` under `FINAL_TARGET_FILES['internal-userscripts']`.

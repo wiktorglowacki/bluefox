@@ -1,0 +1,54 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * PowerFox "force dark mode on websites", loaded as a USER_SHEET by
+ * powerfox-darkmode.js while bluefox.content.darkMode is true.
+ *
+ * This engine has no prefers-color-scheme, so there is nothing to negotiate
+ * with the page: the whole document is inverted and media elements are
+ * inverted a second time so photos and video keep their colours.  Two
+ * consequences are inherent to that trick and are not bugs here:
+ *
+ *   - a page that sets a background image or colour from a stylesheet (not
+ *     from a style attribute) has it inverted with everything else, so
+ *     photos used as decoration look like negatives;
+ *   - an inverted root element becomes the containing block for
+ *     position:fixed descendants, so fixed headers scroll with the page.
+ *
+ * The inversion is keyed off a positive tag: the component measures the page
+ * and sets [powerfox-light] on <html> only once it knows the page paints a
+ * light background.  A dark page therefore never gets inverted and then
+ * un-inverted -- it is not touched at all -- and neither is a page that is
+ * never measured (about:, file:, an error page).  The cost of that choice is
+ * one frame in the page's own colours before a light page turns dark.
+ */
+
+@-moz-document url-prefix("http") {
+
+  /* The root element's background propagates to the canvas and is painted
+     outside the element's filtered rendering, so it is NOT inverted: this has
+     to be the final dark colour.  #131313 rather than #000 so the canvas is
+     not pure black, and so a page that paints nothing of its own (a bare
+     HTML page, example.com) still gets dark text turned light on a dark
+     canvas instead of near-invisible light-on-light. */
+  html[powerfox-light] {
+    background-color: #131313 !important;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+
+  /* Media re-inverted: invert+hue-rotate twice is the identity. */
+  html[powerfox-light] img,
+  html[powerfox-light] video,
+  html[powerfox-light] iframe,
+  html[powerfox-light] canvas,
+  html[powerfox-light] embed,
+  html[powerfox-light] object,
+  html[powerfox-light] svg image,
+  html[powerfox-light] input[type="image"],
+  html[powerfox-light] [style*="background-image"],
+  html[powerfox-light] [style*="background: url"] {
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+}

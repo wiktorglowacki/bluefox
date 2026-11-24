@@ -62,12 +62,18 @@
     }
 
     var source = this;
-    var reader = source.getReader();
-    var writer = writable.getWriter();
     var preventClose = options && options.preventClose;
     var preventAbort = options && options.preventAbort;
     var preventCancel = options && options.preventCancel;
     var signal = options && options.signal;
+    var reader = source.getReader();
+    var writer;
+    try {
+      writer = writable.getWriter();
+    } catch (error) {
+      releaseLocks();
+      throw error;
+    }
     var abortHandler = null;
     var abortReject = null;
     var aborted = false;
@@ -115,6 +121,7 @@
       }
     }
 
+    // shortcut: signal cleanup promises remain unawaited; await them in a separate signal-shutdown change.
     function abortWith(reason) {
       if (aborted) {
         return;
@@ -147,6 +154,19 @@
       }
     }
 
+    function rejectAfterShutdown(err, sourceError) {
+      if (aborted || (sourceError ? preventAbort : preventCancel)) {
+        return PromiseCtor.reject(err);
+      }
+      var shutdownPromise;
+      try {
+        shutdownPromise = sourceError ? writer.abort(err) : reader.cancel(err);
+      } catch (shutdownError) {
+        return PromiseCtor.reject(shutdownError);
+      }
+      return PromiseCtor.resolve(shutdownPromise).then(function () { throw err; });
+    }
+
     function pump() {
       if (aborted) {
         return PromiseCtor.reject(abortReason);
@@ -155,47 +175,37 @@
       try {
         readPromise = reader.read();
       } catch (e) {
-        return PromiseCtor.reject(e);
+        return rejectAfterShutdown(e, true);
       }
       return readPromise.then(function (result) {
         if (aborted) {
           throw abortReason;
         }
-        if (result.done) {
-          if (!preventClose) {
-            return writer.close();
-          }
+        if (result.done && preventClose) {
           return undefined;
         }
         var writePromise;
         try {
-          writePromise = writer.write(result.value);
+          writePromise = result.done ? writer.close() : writer.write(result.value);
         } catch (e) {
-          return PromiseCtor.reject(e);
+          return rejectAfterShutdown(e, false);
         }
-        return PromiseCtor.resolve(writePromise).then(pump);
-      });
+        return PromiseCtor.resolve(writePromise).then(result.done ? undefined : pump,
+          function (err) { return rejectAfterShutdown(err, false); });
+      }, function (err) { return rejectAfterShutdown(err, true); });
     }
 
-    var pipePromise = pump().catch(function (err) {
-      if (!preventCancel) {
-        try { reader.cancel(err); } catch (e) {}
-      }
-      if (!preventAbort) {
-        try { writer.abort(err); } catch (e) {}
-      }
-      throw err;
-    });
+    var pipePromise = pump();
 
     var finalPromise = abortPromise
       ? PromiseCtor.race([pipePromise, abortPromise])
       : pipePromise;
 
-    function settleAndRelease(err) {
+    function settleAndRelease(rejected, err) {
       return pipePromise.catch(function () {}).then(function () {
         cleanupAbort();
         releaseLocks();
-        if (err !== undefined) {
+        if (rejected) {
           throw err;
         }
         return undefined;
@@ -203,9 +213,9 @@
     }
 
     return finalPromise.then(function () {
-      return settleAndRelease();
+      return settleAndRelease(false);
     }, function (err) {
-      return settleAndRelease(err);
+      return settleAndRelease(true, err);
     });
   }
 

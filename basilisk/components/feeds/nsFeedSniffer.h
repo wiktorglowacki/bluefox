@@ -6,7 +6,11 @@
 
 #include "nsIContentSniffer.h"
 #include "nsIStreamListener.h"
+#ifdef MOZILLA_INTERNAL_API
+#include "nsString.h"
+#else
 #include "nsStringAPI.h"
+#endif
 #include "mozilla/Attributes.h"
 
 class nsFeedSniffer final : public nsIContentSniffer,

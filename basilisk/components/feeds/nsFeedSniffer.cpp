@@ -39,6 +39,19 @@
 
 #define MAX_BYTES 512u
 
+// nsACString under MOZILLA_INTERNAL_API (nsTSubstring) has no Find(); only the
+// concrete string classes (nsCString etc.) and the external string API
+// (nsStringAPI.h) do.  Provide a common entry point for both build modes.
+static int32_t
+FindSubstring(const nsACString& aString, const char* aSubstring)
+{
+#ifdef MOZILLA_INTERNAL_API
+  return nsCString(aString).Find(aSubstring);
+#else
+  return aString.Find(aSubstring);
+#endif
+}
+
 NS_IMPL_ISUPPORTS(nsFeedSniffer,
                   nsIContentSniffer,
                   nsIStreamListener,
@@ -185,7 +198,7 @@ IsDocumentElement(const char *start, const char* end)
 static bool
 ContainsTopLevelSubstring(nsACString& dataString, const char *substring) 
 {
-  int32_t offset = dataString.Find(substring);
+  int32_t offset = FindSubstring(dataString, substring);
   if (offset == -1)
     return false;
 
@@ -313,8 +326,8 @@ nsFeedSniffer::GetMIMETypeFromContent(nsIRequest* request,
   // RSS 1.0
   if (!isFeed) {
     isFeed = ContainsTopLevelSubstring(dataString, "<rdf:RDF") &&
-      dataString.Find(NS_RDF) != -1 &&
-      dataString.Find(NS_RSS) != -1;
+      FindSubstring(dataString, NS_RDF) != -1 &&
+      FindSubstring(dataString, NS_RSS) != -1;
   }
 
   // If we sniffed a feed, coerce our internal type

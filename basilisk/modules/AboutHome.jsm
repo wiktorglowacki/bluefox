@@ -83,7 +83,20 @@ var AboutHome = {
     "AboutHome:MaybeShowAutoMigrationUndoNotification",
   ],
 
+  _initialized: false,
+
+  /**
+   * Registers the message listeners about:home needs. Called when such a page
+   * is created (see TabsProgressListener.onLocationChange in browser.js) rather
+   * than during startup; calling it again is a no-op, otherwise every page
+   * would add another set of listeners.
+   */
   init: function() {
+    if (this._initialized) {
+      return;
+    }
+    this._initialized = true;
+
     let mm = Cc["@mozilla.org/globalmessagemanager;1"].getService(Ci.nsIMessageListenerManager);
 
     for (let msg of this.MESSAGES) {

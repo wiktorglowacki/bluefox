@@ -1,0 +1,81 @@
+/* -*- Mode: CSS; tab-width: 2; indent-tabs-mode: nil -*-
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* MorphOS arrow panels.
+ *
+ * A panel opened with type="arrow" (the save-password doorhanger, the app
+ * menu, the downloads, identity and notification popups) draws no background
+ * of its own: toolkit/themes/windows/global/popup.css gives panel[type=arrow]
+ * a transparent background and border:none, and the whole decoration lives on
+ * its anonymous .panel-arrowcontent box -- inside chrome://global/skin/.
+ *
+ * On MorphOS neither that sheet nor the skin's global.css reaches the browser
+ * window.  browser.css:5 imports the skin with a directory URL
+ * ("chrome://global/skin/"), which the registry rejects as an empty path
+ * ("Invalid chrome URI: /"); naming global.css explicitly removes that error
+ * but still delivers no rule: a userChrome probe reading
+ * var(--arrowpanel-padding, 200px) still gets the 200px fallback.  A
+ * %include into this file does work, which is why the decoration is restated
+ * here.
+ *
+ * Values are literal: the skin's :root variables are part of what is missing,
+ * so nothing here may depend on a var() lookup.
+ *
+ * Delete this file and its %include in browser.css once the skin itself is
+ * loaded into the browser window (see NOTES-WIDGET-PLAN.md, "theme"). */
+
+:root {
+  --arrowpanel-padding: 10px;
+  --arrowpanel-background: -moz-field;
+  --arrowpanel-color: -moz-FieldText;
+  --arrowpanel-border-color: ThreeDShadow;
+  --arrowpanel-dimmed: hsla(0, 0%, 80%, .3);
+  --arrowpanel-dimmed-further: hsla(0, 0%, 80%, .45);
+}
+
+.panel-arrowcontent {
+  padding: 10px;
+  color: -moz-FieldText;
+  background-color: -moz-field;
+  background-clip: padding-box;
+  border: 1px solid ThreeDShadow;
+  border-radius: 4px;
+  box-shadow: 0 0 4px hsla(0, 0%, 0%, .2);
+  margin: 4px;
+}
+
+.panel-arrow[side="top"],
+.panel-arrow[side="bottom"] {
+  list-style-image: url("chrome://global/skin/arrow/panelarrow-vertical-themed.svg");
+  position: relative;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.panel-arrow[side="top"] {
+  margin-bottom: -5px;
+}
+
+.panel-arrow[side="bottom"] {
+  transform: scaleY(-1);
+  margin-top: -5px;
+}
+
+.panel-arrow[side="left"],
+.panel-arrow[side="right"] {
+  list-style-image: url("chrome://global/skin/arrow/panelarrow-horizontal-themed.svg");
+  position: relative;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.panel-arrow[side="left"] {
+  margin-right: -5px;
+}
+
+.panel-arrow[side="right"] {
+  transform: scaleX(-1);
+  margin-left: -5px;
+}

@@ -896,7 +896,14 @@
               if (!(aURI instanceof Ci.nsIURI)) {
                 aURI = makeURI(aURI);
               }
-              PlacesUIUtils.loadFavicon(browser, loadingPrincipal, aURI);
+              try {
+                PlacesUIUtils.loadFavicon(browser, loadingPrincipal, aURI);
+              } catch (e) {
+                // Favicon tracking is optional; a failure here must not
+                // prevent the load from completing or the tab's progress
+                // listeners from being notified.
+                Components.utils.reportError(e);
+              }
             }
 
             let sizedIconUrl = browser.mIconURL || "";
@@ -967,8 +974,14 @@
             // do the right thing with about:-style error pages.  Bug 453442
             if (!icon && this.shouldLoadFavIcon(documentURI)) {
               let url = documentURI.prePath + "/favicon.ico";
-              if (!this.isFailedIcon(url))
-                icon = url;
+              try {
+                if (!this.isFailedIcon(url))
+                  icon = url;
+              } catch (e) {
+                // The favicon service (Places) may be unavailable; the tab
+                // must still complete the load even without an icon.
+                Components.utils.reportError(e);
+              }
             }
             this.setIcon(aTab, icon, browser.contentPrincipal);
           ]]>

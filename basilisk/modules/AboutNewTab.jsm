@@ -24,7 +24,18 @@ var AboutNewTab = {
 
   pageListener: null,
 
+  /**
+   * Cannot be deferred to the first about:newtab page: the page side of the
+   * message port is only created for urls that RemotePageManager already knows
+   * about when the page's document is created, so registering later would
+   * silently lose the customize messages of pages that are already open. This
+   * only sets up message plumbing and touches no Places data.
+   */
   init: function() {
+    if (this.pageListener) {
+      return;
+    }
+
     this.pageListener = new RemotePages("about:newtab");
     this.pageListener.addMessageListener("NewTab:Customize", this.customize.bind(this));
     this.pageListener.addMessageListener("NewTab:MaybeShowAutoMigrationUndoNotification",
@@ -36,7 +47,9 @@ var AboutNewTab = {
   },
 
   uninit: function() {
-    this.pageListener.destroy();
-    this.pageListener = null;
+    if (this.pageListener) {
+      this.pageListener.destroy();
+      this.pageListener = null;
+    }
   },
 };

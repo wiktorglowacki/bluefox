@@ -592,15 +592,15 @@ BrowserGlue.prototype = {
     } catch (ex) { /* missing any of the prefs is not critical */ }
 
     UserAgentOverrides.init();
-    
-    PageThumbs.init();
-    webrtcUI.init();
-    AboutHome.init();
 
-    NewTabUtils.init();
-    AboutNewTab.init();
+    webrtcUI.init();
 
     NewTabMessages.init();
+
+    // PageThumbs, NewTabUtils and AboutHome connect to Places or register
+    // page listeners only when a page needs them; AboutNewTab only sets up the
+    // about:newtab message port, which has to exist before that page is created.
+    AboutNewTab.init();
 
     SessionStore.init();
     ContentSearch.init();
@@ -1008,7 +1008,8 @@ BrowserGlue.prototype = {
     }
 
     // Perform default browser checking.
-    if (ShellService) {
+    // The JS wrapper exists even when no native shell service is registered.
+    if ("@mozilla.org/browser/shell-service;1" in Cc && ShellService) {
 #ifdef DEBUG
       let shouldCheck = false;
 #else
@@ -1465,6 +1466,18 @@ BrowserGlue.prototype = {
                                      false);
       }
 
+      // BlueFox 56: a profile made by an earlier version gets the default
+      // bookmarks' "WebGL examples" folder once (_migrateUI, version 46).
+      // The pref goes first, so a failed insert is not tried again.
+      if (Services.prefs.getBoolPref("browser.bookmarks.addWebGLExamples", false)) {
+        Services.prefs.clearUserPref("browser.bookmarks.addWebGLExamples");
+        try {
+          yield this._addWebGLExamplesFolder();
+        } catch (ex) {
+          Cu.reportError(ex);
+        }
+      }
+
       // Initialize bookmark archiving on idle.
       if (!this._bookmarksBackupIdleTime) {
         this._bookmarksBackupIdleTime = BOOKMARKS_BACKUP_IDLE_TIME_SEC;
@@ -1501,6 +1514,42 @@ BrowserGlue.prototype = {
       Services.obs.notifyObservers(null, "places-browser-init-complete", "");
     });
   },
+
+  /**
+   * Adds the "WebGL examples" folder of bookmarks.html.in (same titles,
+   * descriptions and entries; keep the two in step) to the bookmarks menu,
+   * unless a folder of that title exists anywhere, for instance because the
+   * default bookmarks were just imported.
+   */
+  _addWebGLExamplesFolder: Task.async(function* () {
+    const TITLE = "WebGL examples";
+    const DESCRIPTION_ANNO = "bookmarkProperties/description";
+    let hasFolder = node =>
+      (node.type == PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER && node.title == TITLE) ||
+      (node.children || []).some(hasFolder);
+    if (hasFolder(yield PlacesUtils.promiseBookmarksTree())) {
+      return;
+    }
+    let describe = Task.async(function* (bookmark, text) {
+      let itemId = yield PlacesUtils.promiseItemId(bookmark.guid);
+      PlacesUtils.annotations.setItemAnnotation(itemId, DESCRIPTION_ANNO, text, 0,
+        PlacesUtils.annotations.EXPIRE_NEVER);
+    });
+    let folder = yield PlacesUtils.bookmarks.insert({
+      parentGuid: PlacesUtils.bookmarks.menuGuid,
+      type: PlacesUtils.bookmarks.TYPE_FOLDER,
+      title: TITLE
+    });
+    yield describe(folder, "Experimental. These pages draw only when " +
+      "morphos.webgl.enabled is true in about:config (on by default); with it " +
+      "off they only report that WebGL is not available.");
+    let sphere = yield PlacesUtils.bookmarks.insert({
+      parentGuid: folder.guid,
+      url: "https://jsfiddle.net/jbrosi/dRCy8/",
+      title: "Rotating sphere (three.js, jsfiddle)"
+    });
+    yield describe(sphere, "Third-party demo page. Needs morphos.webgl.enabled.");
+  }),
 
   /**
    * If a backup for today doesn't exist, this creates one.
@@ -1571,7 +1620,7 @@ BrowserGlue.prototype = {
   },
 
   _migrateUI: function() {
-    const UI_VERSION = 45;
+    const UI_VERSION = 46;
     const BROWSER_DOCURL = "chrome://browser/content/browser.xul";
 
     let currentUIVersion;
@@ -1919,6 +1968,13 @@ BrowserGlue.prototype = {
       Services.prefs.clearUserPref("media.hardware-video-decoding.failed");
     }
 
+    if (currentUIVersion < 46) {
+      // BlueFox 56: _initPlaces adds the "WebGL examples" bookmarks folder
+      // once the bookmarks database is ready. New profiles get it from
+      // bookmarks.html and never come here.
+      Services.prefs.setBoolPref("browser.bookmarks.addWebGLExamples", true);
+    }
+
     // Update the migration version.
     Services.prefs.setIntPref("browser.migration.version", UI_VERSION);
   },
@@ -2241,6 +2297,12 @@ const ContentPermissionIntegration = {
       }
       case "desktop-notification": {
         return new PermissionUI.DesktopNotificationPermissionPrompt(request);
+      }
+      case "persistent-storage": {
+        if (Services.prefs.getBoolPref("dom.storageManager.enabled")) {
+          return new PermissionUI.PersistentStoragePermissionPrompt(request);
+        }
+        break;
       }
     }
     return undefined;

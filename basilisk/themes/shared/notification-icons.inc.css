@@ -87,6 +87,15 @@
   list-style-image: url(chrome://browser/skin/notification-icons.svg#indexedDB);
 }
 
+.popup-notification-icon[popupid="persistent-storage"],
+.persistent-storage-icon {
+  list-style-image: url(chrome://browser/skin/notification-icons.svg#persistent-storage);
+}
+
+.persistent-storage-icon.blocked-permission-icon {
+  list-style-image: url(chrome://browser/skin/notification-icons.svg#persistent-storage-blocked);
+}
+
 .login-icon {
   list-style-image: url(chrome://browser/skin/notification-icons.svg#login);
 }

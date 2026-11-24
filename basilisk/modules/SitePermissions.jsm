@@ -262,6 +262,16 @@ var gPermissionObject = {
   "geo": {
     exactHostMatch: true
   },
+
+  "persistent-storage": {
+    exactHostMatch: true
+  },
 };
+
+// Without the Storage API the persistent-storage permission is never asked
+// for; keep it out of Page Info and the site identity panel.
+if (!Services.prefs.getBoolPref("dom.storageManager.enabled")) {
+  delete gPermissionObject["persistent-storage"];
+}
 
 const kPermissionIDs = Object.keys(gPermissionObject);

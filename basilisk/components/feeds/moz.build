@@ -23,7 +23,11 @@ EXTRA_COMPONENTS += [
     'WebContentConverter.js',
 ]
 
-FINAL_LIBRARY = 'browsercomps'
+if CONFIG['OS_TARGET'] == 'MorphOS':
+    # MorphOS folds browsercomps into libxul (see DSO-AUDIT.md section 4.4).
+    FINAL_LIBRARY = 'xul'
+else:
+    FINAL_LIBRARY = 'browsercomps'
 
 for var in ('MOZ_APP_NAME', 'MOZ_MACBUNDLE_NAME'):
     DEFINES[var] = CONFIG[var]

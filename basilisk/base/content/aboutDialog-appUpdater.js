@@ -38,6 +38,16 @@ function appUpdater()
 
   this.updateDeck = document.getElementById("updateDeck");
 
+  // Nothing here can update: app.update.enabled is false and app.update.url is
+  // empty, so Checker:checkForUpdates() returns before sending a request and
+  // never notifies its listener. A button would strand the deck on the
+  // animating "checking" panel, so no update UI is shown at all.
+  if (!this.updatesAvailable) {
+    this.updateDeck.hidden = true;
+    document.getElementById("currentChannelText").hidden = true;
+    return;
+  }
+
   // Hide the update deck when the update window is already open and it's not
   // already applied, to avoid syncing issues between them. Applied updates
   // don't have any information to sync between the windows as they both just
@@ -130,6 +140,12 @@ appUpdater.prototype =
       return this.update.state == "downloading";
     return this.um.activeUpdate &&
            this.um.activeUpdate.state == "downloading";
+  },
+
+  // true when a check could reach an update server.
+  get updatesAvailable() {
+    return this.updateEnabled &&
+           !!Services.prefs.getCharPref("app.update.url", "");
   },
 
   // true when updating is disabled by an administrator.
