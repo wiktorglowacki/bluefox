@@ -1,0 +1,9 @@
+# Interpreter-only MorphOS build. Keep the ordinary JIT object directory intact.
+# The application and platform configure stages use different topsrcdir values.
+if test -f "$topsrcdir/.mozconfig"; then
+    . "$topsrcdir/.mozconfig"
+else
+    . "$topsrcdir/../.mozconfig"
+fi
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-morphos-nojit
+ac_add_options --disable-ion

@@ -3,8 +3,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-MOZ_APP_BASENAME=PowerFox
-MOZ_APP_VENDOR=Jazzzny
+MOZ_APP_BASENAME=BlueFox
+# Vendor: application.ini Vendor= and brand.properties vendorShortName/FullName.
+MOZ_APP_VENDOR=BlueFox
+# The binary, dist/ drawer and RemotingName follow as "bluefox".  Profiles stay
+# in PROGDIR:Profiles (name-independent).  Profile= only pins the legacy
+# $HOME/.jazzzny/powerfox registry that 57.2 fell back to when
+# PROGDIR:Profiles/profiles.ini was absent, so that fallback does not move.
+MOZ_APP_PROFILE=jazzzny/powerfox
 MOZ_PHOENIX=1
 MOZ_AUSTRALIS=1
 MC_BASILISK=1
@@ -16,29 +22,10 @@ if test "$MOZ_WIDGET_TOOLKIT" = "windows" -o \
   MOZ_BUNDLED_FONTS=1
 fi
 
-# For Basilisk we want to use 52.9.YYYY.MM.DD as MOZ_APP_VERSION in release
-# builds so add-on developers have something to target while maintaining
-# Firefox compatiblity.
-# To enable add "export BASILISK_VERSION=1" to the .mozconfig file.
-# However, this will cause a full rebuild at 00:00 UTC every day so
-# don't export the variable if you are in development or don't care.
-#
-# Also check if BASILISK_VERSION is equal to something other than 1.
-# If equal to something other than 1, then we set the MOZ_APP_VERSION
-# to 52.9.BASILISK_VERSION
-# When not exported at all we fall back the value in the version*.txt file.
-if test -n "$BASILISK_VERSION" ; then
-    if [ "$BASILISK_VERSION" = "1" ]; then
-        MOZ_APP_VERSION=52.9.`date -u '+%Y.%m.%d'`
-        MOZ_APP_VERSION_DISPLAY=`date -u '+%Y.%m.%d'`
-    else
-        MOZ_APP_VERSION=52.9.$BASILISK_VERSION
-        MOZ_APP_VERSION_DISPLAY=$BASILISK_VERSION
-    fi
-else
-    MOZ_APP_VERSION=`cat ${_topsrcdir}/$MOZ_BUILD_APP/config/version.txt`
-    MOZ_APP_VERSION_DISPLAY=`cat ${_topsrcdir}/$MOZ_BUILD_APP/config/version_display.txt`
-fi
+# The application version comes from the version files only.  Basilisk's
+# BASILISK_VERSION switch (52.9.<date>) is gone: BlueFox is past 52.9.
+MOZ_APP_VERSION=`cat ${_topsrcdir}/$MOZ_BUILD_APP/config/version.txt`
+MOZ_APP_VERSION_DISPLAY=`cat ${_topsrcdir}/$MOZ_BUILD_APP/config/version_display.txt`
 
 # MOZ_APP_DISPLAYNAME will be set by branding/configure.sh
 # MOZ_BRANDING_DIRECTORY is the default branding directory used when none is

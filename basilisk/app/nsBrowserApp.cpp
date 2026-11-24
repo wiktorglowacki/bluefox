@@ -35,6 +35,16 @@
 #include "mozilla/Sprintf.h"
 #include "mozilla/WindowsDllBlocklist.h"
 
+#if defined(XP_MORPHOS)
+/* MorphOS takes the PPC main-task stack size from this symbol (bytes, crt0).
+ * Gecko's layout/JS recursion overflows the default quickly, so start at
+ * 4 MiB and tune from experience (dev/reference/morphosdev-faq-debug.md). */
+extern "C" unsigned long __stack = 16 * 1024 * 1024;
+extern "C" void MorphOSStopWatchdog(void);
+extern "C" void MorphOSAllocTraceInit(void);
+extern "C" void MorphOSSuppressDosRequesters(void);
+#endif
+
 #if !defined(MOZ_WIDGET_COCOA)
 #define MOZ_BROWSER_CAN_BE_CONTENTPROC
 #include "../../ipc/contentproc/plugin-container.cpp"
@@ -107,6 +117,7 @@ static bool IsArg(const char* arg, const char* s)
   return false;
 }
 
+#ifdef XPCOM_GLUE
 XRE_GetFileFromPathType XRE_GetFileFromPath;
 XRE_CreateAppDataType XRE_CreateAppData;
 XRE_FreeAppDataType XRE_FreeAppData;
@@ -141,6 +152,8 @@ static const nsDynamicFunctionLoad kXULFuncs[] = {
 #endif
     { nullptr, nullptr }
 };
+#endif /* XPCOM_GLUE -- statically linked builds call the functions directly,
+        * declared by nsXULAppAPI.h. */
 
 #ifdef LIBFUZZER
 int libfuzzer_main(int argc, char **argv);
@@ -215,6 +228,9 @@ static int do_main(int argc, char* argv[], char* envp[], nsIFile *xreDirectory)
     // xreDirectory already has a refcount from NS_NewLocalFile
     appData->xreDirectory = xreDirectory;
     int result = XRE_main(argc, argv, appData, mainFlags);
+#if defined(XP_MORPHOS)
+    MorphOSTrace("xre-main=%d", result);
+#endif
     XRE_FreeAppData(appData);
     return result;
   }
@@ -222,6 +238,9 @@ static int do_main(int argc, char* argv[], char* envp[], nsIFile *xreDirectory)
   ScopedAppData appData(&sAppData);
   nsCOMPtr<nsIFile> exeFile;
   rv = mozilla::BinaryPath::GetFile(argv[0], getter_AddRefs(exeFile));
+#if defined(XP_MORPHOS)
+  MorphOSTrace("do-main: getfile rv=%d", (int)rv);
+#endif
   if (NS_FAILED(rv)) {
     Output("Couldn't find the application directory.\n");
     return 255;
@@ -250,7 +269,15 @@ static int do_main(int argc, char* argv[], char* envp[], nsIFile *xreDirectory)
     XRE_LibFuzzerSetMain(argc, argv, libfuzzer_main);
 #endif
 
+#if defined(XP_MORPHOS)
+  {
+    int result = XRE_main(argc, argv, &appData, mainFlags);
+    MorphOSTrace("xre-main=%d", result);
+    return result;
+  }
+#else
   return XRE_main(argc, argv, &appData, mainFlags);
+#endif
 }
 
 static bool
@@ -272,14 +299,29 @@ InitXPCOMGlue(const char *argv0, nsIFile **xreDirectory)
   char exePath[MAXPATHLEN];
 
   nsresult rv = mozilla::BinaryPath::Get(argv0, exePath);
+#if defined(XP_MORPHOS)
+  MorphOSTrace("binpath rv=%d path=%s", (int)rv,
+               NS_SUCCEEDED(rv) ? exePath : "(failed)");
+#endif
   if (NS_FAILED(rv)) {
     Output("Couldn't find the application directory.\n");
     return rv;
   }
 
   char *lastSlash = strrchr(exePath, XPCOM_FILE_PATH_SEPARATOR[0]);
-  if (!lastSlash ||
-      (size_t(lastSlash - exePath) > MAXPATHLEN - sizeof(XPCOM_DLL) - 1))
+#if defined(XP_MORPHOS)
+  // At a native volume root the separator is ':' (e.g. Work:powerfox).
+  bool nativeVolumeRoot = false;
+  if (!lastSlash) {
+    lastSlash = strrchr(exePath, ':');
+    nativeVolumeRoot = lastSlash != nullptr;
+  }
+#endif
+  if (!lastSlash)
+    return NS_ERROR_FAILURE;
+
+#ifdef XPCOM_GLUE
+  if ((size_t(lastSlash - exePath) > MAXPATHLEN - sizeof(XPCOM_DLL) - 1))
     return NS_ERROR_FAILURE;
 
   strcpy(lastSlash + 1, XPCOM_DLL);
@@ -303,12 +345,26 @@ InitXPCOMGlue(const char *argv0, nsIFile **xreDirectory)
     Output("Couldn't load XRE functions.\n");
     return rv;
   }
+#else
+  /* Static build (MorphOS): XPCOM, libxul and NSS are linked into the
+   * program.  There is no XPCOM_DLL to load and the XRE_* entry points are
+   * ordinary functions declared by nsXULAppAPI.h; only the executable's
+   * directory is needed below. */
+#endif
 
   // This will set this thread as the main thread.
   NS_LogInit();
+#if defined(XP_MORPHOS)
+  MorphOSTrace("ns-log-init done");
+#endif
 
   if (xreDirectory) {
     // chop XPCOM_DLL off exePath
+#if defined(XP_MORPHOS)
+    if (nativeVolumeRoot) {
+      lastSlash[1] = '\0';
+    } else
+#endif
     *lastSlash = '\0';
 #ifdef XP_MACOSX
     lastSlash = strrchr(exePath, XPCOM_FILE_PATH_SEPARATOR[0]);
@@ -323,11 +379,56 @@ InitXPCOMGlue(const char *argv0, nsIFile **xreDirectory)
 #endif
   }
 
+#if defined(XP_MORPHOS)
+  MorphOSTrace("initxpcomglue rv=%d", (int)rv);
+#endif
   return rv;
 }
 
 int main(int argc, char* argv[], char* envp[])
 {
+#if defined(XP_MORPHOS)
+  /* First: no DOS error requesters ("Please insert volume ...") from here on,
+   * in this process and in every thread it creates.  A requester blocks its
+   * task, and on this one that is the browser.
+   * Only with MOZ_MORPHOS_DOS_REQUESTERS=0 for now; MOZ_MORPHOS_PATH_GUARD=1
+   * is read here too (mfbt/MorphOSCompat.c). */
+  MorphOSSuppressDosRequesters();
+  MorphOSAllocTraceInit();   /* PF_ALLOCTRACE=<file>, else nothing */
+  /* Keep detached console output in a file: a launcher starts the browser with
+   * "Run >NIL:" and stdout would otherwise go nowhere.  The file goes to
+   * $MOZ_MORPHOS_LOG_DIR (MorphOSLogPath), PROGDIR: only when that is unset,
+   * so a read-only CD lane writes beside its profile.  freopen is done only
+   * after a plain fopen has proved the path writable: a failed freopen closes
+   * the stream it was given, so a read-only PROGDIR: would leave printf and
+   * stderr dead for the whole process instead of falling back to the console. */
+  {
+    char logPath[256];
+    FILE* probe;
+    MorphOSLogPath("pf.out", logPath, sizeof(logPath));
+    probe = fopen(logPath, "w");
+    if (probe) {
+      fclose(probe);
+      freopen(logPath, "w", stdout);
+    }
+    MorphOSLogPath("pf.err", logPath, sizeof(logPath));
+    probe = fopen(logPath, "w");
+    if (probe) {
+      fclose(probe);
+      freopen(logPath, "w", stderr);
+    }
+  }
+  MorphOSTrace("main");
+  // Bring-up helpers intercept native traps and restart the faulting task.
+  // Leave normal exception handling intact unless explicitly requested.
+  const char* diagnostics = getenv("MOZ_MORPHOS_DIAGNOSTICS");
+  if (MorphOSEnvValueIsOne(diagnostics)) {
+    MorphOSStartWatchdog();
+  }
+  struct StopDiagnosticsOnReturn {
+    ~StopDiagnosticsOnReturn() { MorphOSStopWatchdog(); }
+  } stopDiagnosticsOnReturn;
+#endif
   mozilla::TimeStamp start = mozilla::TimeStamp::Now();
 
 #ifdef HAS_DLL_BLOCKLIST
@@ -364,6 +465,9 @@ int main(int argc, char* argv[], char* envp[])
   nsIFile *xreDirectory;
 
   nsresult rv = InitXPCOMGlue(argv[0], &xreDirectory);
+#if defined(XP_MORPHOS)
+  MorphOSTrace("main: initglue rv=%d", (int)rv);
+#endif
   if (NS_FAILED(rv)) {
     return 255;
   }

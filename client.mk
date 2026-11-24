@@ -303,14 +303,21 @@ EXTRA_CONFIG_DEPS := \
   $(MOZILLA_DIR)/js/src/old-configure.in \
   $(NULL)
 
-$(CONFIGURES): %: %.in $(EXTRA_CONFIG_DEPS)
+$(TOPSRCDIR)/configure: %: %.in $(EXTRA_CONFIG_DEPS)
 	@echo Generating $@
 	sed '1,/^divert/d' $< > $@
+	chmod +x $@
+
+$(MOZILLA_DIR)/configure $(MOZILLA_DIR)/js/src/configure: %: %.in $(EXTRA_CONFIG_DEPS)
+	@echo Generating $@
+	cp -f $< $@
 	chmod +x $@
 
 CONFIG_STATUS_DEPS := \
   $(wildcard $(MOZILLA_DIR)/ldap/sdks/c-sdk/configure) \
   $(wildcard $(TOPSRCDIR)/*/confvars.sh) \
+  $(wildcard $(TOPSRCDIR)/*/config/version*.txt) \
+  $(wildcard $(TOPSRCDIR)/*/branding/*/configure.sh) \
   $(CONFIGURES) \
   $(MOZILLA_DIR)/CLOBBER \
   $(MOZILLA_DIR)/nsprpub/configure \

@@ -35,7 +35,7 @@
 #ifdef XP_MACOSX
 ; Mac bundle stuff
 @APPNAME@/Contents/Info.plist
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 @APPNAME@/Contents/Library/LaunchServices
 #endif
 @APPNAME@/Contents/PkgInfo
@@ -58,12 +58,14 @@
 #ifdef HAVE_MAKENSISU
 @BINPATH@/uninstall/helper.exe
 #endif
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 @RESPATH@/updater.ini
 #endif
 
 [xpcom]
+#ifndef XP_MORPHOS
 @RESPATH@/dependentlibs.list
+#endif
 #ifdef MOZ_SHARED_MOZGLUE
 @BINPATH@/@DLL_PREFIX@mozglue@DLL_SUFFIX@
 #endif
@@ -75,7 +77,9 @@
 #endif
 #ifndef MOZ_SYSTEM_HUNSPELL
 #ifndef XP_SOLARIS
+#ifndef XP_MORPHOS
 @BINPATH@/@DLL_PREFIX@hunspell@DLL_SUFFIX@
+#endif
 #endif
 #endif
 #ifndef MOZ_SYSTEM_NSPR
@@ -87,16 +91,16 @@
 #endif
 #ifdef XP_MACOSX
 @BINPATH@/XUL
-#else
+#elif !defined(XP_MORPHOS)
 @BINPATH@/@DLL_PREFIX@xul@DLL_SUFFIX@
 #endif
 #ifdef MOZ_ENABLE_NPAPI
 #ifdef XP_MACOSX
 @BINPATH@/@MOZ_CHILD_PROCESS_NAME@.app/
 @BINPATH@/@DLL_PREFIX@plugin_child_interpose@DLL_SUFFIX@
-#else
+#elif !defined(XP_MORPHOS)
 @BINPATH@/@MOZ_CHILD_PROCESS_NAME@
-#endif // XP_MACOSX
+#endif // XP_MACOSX / XP_MORPHOS
 #endif // MOZ_ENABLE_NPAPI
 #ifdef XP_WIN32
 #ifdef MOZ_ENABLE_NPAPI
@@ -134,14 +138,21 @@
 @BINPATH@/browser/VisualElements/VisualElements_150.png
 @BINPATH@/browser/VisualElements/VisualElements_70.png
 #else
+#ifndef XP_MORPHOS
+; Unix ships the ELF as <name>-bin plus a launcher script; MorphOS builds one
+; static program, so packaging both would duplicate a ~1.9 GB ELF.
 @RESPATH@/@MOZ_APP_NAME@-bin
+#endif
 @BINPATH@/@MOZ_APP_NAME@
 #endif
 @RESPATH@/application.ini
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 @RESPATH@/update-settings.ini
 #endif
 @RESPATH@/platform.ini
+; MorphOS is an everything-static, everything-folded target (DSO-AUDIT.md):
+; there are no .so files for sqlite, lgpllibs or the ffvpx libraries.
+#ifndef XP_MORPHOS
 #ifndef MOZ_SYSTEM_SQLITE
 @BINPATH@/@DLL_PREFIX@mozsqlite3@DLL_SUFFIX@
 #endif
@@ -149,6 +160,7 @@
 #ifdef MOZ_FFVPX
 @BINPATH@/@DLL_PREFIX@mozavutil@DLL_SUFFIX@
 @BINPATH@/@DLL_PREFIX@mozavcodec@DLL_SUFFIX@
+#endif
 #endif
 @RESPATH@/browser/blocklist.xml
 #ifdef XP_UNIX
@@ -158,7 +170,9 @@
 #endif
 
 ; [Components]
+#ifndef XP_MORPHOS
 @RESPATH@/browser/components/components.manifest
+#endif
 @RESPATH@/components/alerts.xpt
 #ifdef ACCESSIBILITY
 #ifdef XP_WIN32
@@ -229,7 +243,7 @@
 @RESPATH@/components/exthelper.xpt
 @RESPATH@/components/fastfind.xpt
 @RESPATH@/components/feeds.xpt
-#ifdef MOZ_GTK
+#ifdef XP_UNIX
 @RESPATH@/components/filepicker.xpt
 #endif
 @RESPATH@/components/find.xpt
@@ -358,6 +372,10 @@
 @RESPATH@/browser/components/nsSetDefaultBrowser.js
 @RESPATH@/browser/components/internaluserscripts.js
 @RESPATH@/browser/components/internaluserscripts.manifest
+@RESPATH@/browser/components/powerfox-youtube.js
+@RESPATH@/browser/components/powerfox-youtube.manifest
+@RESPATH@/browser/components/powerfox-darkmode.js
+@RESPATH@/browser/components/powerfox-darkmode.manifest
 @RESPATH@/browser/components/devtools-startup.manifest
 @RESPATH@/browser/components/devtools-startup.js
 @RESPATH@/browser/components/browser-newtab.xpt
@@ -387,7 +405,7 @@
 @RESPATH@/components/webvtt.xpt
 @RESPATH@/components/WebVTT.manifest
 @RESPATH@/components/WebVTTParserWrapper.js
-#ifdef MOZ_GTK
+#ifdef XP_UNIX
 @RESPATH@/components/nsFilePicker.manifest
 @RESPATH@/components/nsFilePicker.js
 #endif
@@ -404,7 +422,7 @@
 @RESPATH@/components/amWebInstallListener.js
 @RESPATH@/components/nsBlocklistService.js
 @RESPATH@/components/blocklist.manifest
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 @RESPATH@/components/nsUpdateService.manifest
 @RESPATH@/components/nsUpdateService.js
 @RESPATH@/components/nsUpdateServiceStub.js
@@ -425,7 +443,9 @@
 @RESPATH@/browser/components/nsSessionStore.js
 @RESPATH@/components/nsURLFormatter.manifest
 @RESPATH@/components/nsURLFormatter.js
+#ifndef XP_MORPHOS
 @RESPATH@/browser/components/@DLL_PREFIX@browsercomps@DLL_SUFFIX@
+#endif
 @RESPATH@/components/txEXSLTRegExFunctions.manifest
 @RESPATH@/components/txEXSLTRegExFunctions.js
 @RESPATH@/components/toolkitplaces.manifest
@@ -563,8 +583,10 @@
 #ifdef XP_UNIX
 #ifndef XP_MACOSX
 ; shell icons
+#ifndef XP_MORPHOS
 @RESPATH@/browser/icons/*.png
-#ifdef MOZ_UPDATER
+#endif
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 ; updater icon
 @RESPATH@/icons/updater.png
 #endif
@@ -641,6 +663,7 @@
 ; meaning their .chk files are created there directly.
 ;
 #ifndef MOZ_SYSTEM_NSS
+#ifndef XP_MORPHOS
 #if defined(XP_LINUX)
 @BINPATH@/@DLL_PREFIX@freeblpriv3@DLL_SUFFIX@
 #elif defined(XP_SOLARIS) && defined(SPARC64)
@@ -662,6 +685,7 @@
 #endif
 @BINPATH@/@DLL_PREFIX@softokn3@DLL_SUFFIX@
 #endif
+#endif
 @RESPATH@/chrome/pippki@JAREXT@
 @RESPATH@/chrome/pippki.manifest
 @RESPATH@/components/pipnss.xpt
@@ -669,7 +693,7 @@
 
 ; [Updater]
 ;
-#ifdef MOZ_UPDATER
+#if defined(MOZ_UPDATER) && !defined(XP_MORPHOS)
 #ifdef XP_MACOSX
 @BINPATH@/updater.app/
 #else

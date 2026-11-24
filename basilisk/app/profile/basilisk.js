@@ -46,6 +46,14 @@ pref("extensions.logging.enabled", false);
 // Disables strict compatibility, making addons compatible-by-default.
 pref("extensions.strictCompatibility", false);
 
+#ifdef XP_MORPHOS
+// No modal "checking add-on compatibility" window on the first start after an
+// application version change: it asks the add-on update server about every
+// add-on before the browser window opens. Compatibility is still recomputed
+// from the install manifests, and the daily update check is unchanged.
+pref("extensions.showMismatchUI", false);
+#endif
+
 // Specifies a minimum maxVersion an addon needs to say it's compatible with
 // for it to be compatible by default.
 pref("extensions.minCompatibleAppVersion", "4.0");
@@ -173,6 +181,14 @@ pref("extensions.update.enabled", true);
 pref("extensions.update.url", "https://@AM_DOMAIN@/?component=aus&@AM_AUS_ARGS@");
 pref("extensions.update.interval", 86400);  // Check for updates to Extensions and
                                             // Themes every day
+#ifdef XP_MORPHOS
+// The bundled add-ons are not checked for updates: uBlock is patched for this
+// port and an upstream release would replace it; the other two have no update
+// manifest entry (a warning on every start). See distribution/README.md.
+pref("extensions.uBlock0@raymondhill.net.update.enabled", false);
+pref("extensions.jid1-TSgSxBhncsPBWQ@jetpack.update.enabled", false);
+pref("extensions.privelem@adoxa.update.enabled", false);
+#endif
 // Non-symmetric (not shared by extensions) extension-specific [update] preferences
 pref("extensions.dss.enabled", false);          // Dynamic Skin Switching
 pref("extensions.dss.switchPending", false);    // Non-dynamic switch pending after next
@@ -234,12 +250,14 @@ pref("browser.fullscreen.autohide", true);
 pref("browser.fullscreen.animate", true);
 pref("browser.overlink-delay", 80);
 
-#ifdef UNIX_BUT_NOT_MAC
+// MorphOS follows Windows here: one click selects the address, a double
+// click selects a word.
+#if defined(UNIX_BUT_NOT_MAC) && !defined(XP_MORPHOS)
 pref("browser.urlbar.clickSelectsAll", false);
 #else
 pref("browser.urlbar.clickSelectsAll", true);
 #endif
-#ifdef UNIX_BUT_NOT_MAC
+#if defined(UNIX_BUT_NOT_MAC) && !defined(XP_MORPHOS)
 pref("browser.urlbar.doubleClickSelectsAll", true);
 #else
 pref("browser.urlbar.doubleClickSelectsAll", false);
@@ -315,7 +333,16 @@ pref("browser.download.loglevel", "Error");
 // feedback from their action.
 pref("browser.download.saveLinkAsFilenameTimeout", 4000);
 
+#ifdef XP_MORPHOS
+// MorphOS has no native save-as dialog of its own; the toolkit XUL picker is
+// the only one, and it is modal.  Download straight into the downloads folder
+// ("PROGDIR:Downloads" through the DfltDwnld fallback in the directory
+// service) so that a download completes even when no picker can be shown.
+// "Save link as" and the picker itself are still available on demand.
+pref("browser.download.useDownloadDir", true);
+#else
 pref("browser.download.useDownloadDir", false);
+#endif
 pref("browser.download.folderList", 1);
 pref("browser.download.manager.addToRecentDocs", true);
 pref("browser.download.manager.resumeOnWakeDelay", 10000);
@@ -362,6 +389,15 @@ pref("browser.search.reset.enabled", true);
 #endif
 
 pref("browser.sessionhistory.max_entries", 50);
+#ifdef XP_MORPHOS
+// Keep up to two pages in the Back/Forward cache. The automatic default (-1) sizes the
+// cache from PR_GetPhysicalMemorySize(), which has no MorphOS branch and returns 0, so
+// it came out as 0 and every Back/Forward reloaded the page. Two is what the cache
+// gives a 128 MB machine; measured against the 448 MB JS heap before shipping (57.1).
+pref("browser.sessionhistory.max_total_viewers", 2);
+// WebGL through TinyGL on by default from 57.2 (owner). The engine default in all.js stays false.
+pref("morphos.webgl.enabled", true);
+#endif
 
 // Built-in default permissions.
 pref("permissions.manager.defaultsUrl", "resource://app/defaults/permissions");
@@ -485,7 +521,10 @@ pref("dom.enable_performance_observer", true);
 // This pref controls whether getAnimations is enabled or not.
 // We enable it by default, unlike UXP and Pale Moon because several sites are
 // beginning to expect this to be present.
-pref("dom.animations-api.getAnimations", true);
+// PowerFox: the name lacked ".enabled", so this did nothing. YouTube's
+// Ambient Mode needs getAnimations; powerfox-youtube.js turns it off through
+// the PREF cookie.
+pref("dom.animations-api.getAnimations.enabled", true);
 
 // Controls Whether <dialog> element support is enabled or not.
 // GitHub is broken without this enabled so we set this to true.
@@ -636,8 +675,8 @@ pref("network.http.speculative-parallel-limit", 0);
 pref("network.http.altsvc.oe", true);
 pref("network.http.upgrade-insecure-requests", true);
 
-// Enable SSL/TLS pipelining by default
-pref("network.http.pipelining.ssl", true);
+// Match Firefox 54 connection defaults.
+pref("network.http.pipelining.ssl", false);
 
 // We want to make sure known external protocol URLs are handled externally.
 pref("network.protocol-handler.external.mailto", true); // for mail
@@ -825,7 +864,9 @@ pref("browser.sessionstore.resume_from_crash", true);
 pref("browser.sessionstore.resume_session_once", false);
 
 // minimal interval between two save operations in milliseconds
-pref("browser.sessionstore.interval", 15000);
+// PowerFox: 5 min, not 15 s. Each tick is a tmp write + rename over
+// sessionstore-backups/ on SFS; see reviews-20261031/SFS-MITIGATION.md §1.4.
+pref("browser.sessionstore.interval", 300000);
 // on which sites to save text data, POSTDATA and cookies
 // 0 = everywhere, 1 = unencrypted sites, 2 = nowhere
 pref("browser.sessionstore.privacy_level", 0);
@@ -928,7 +969,9 @@ pref("browser.zoom.updateBackgroundTabs", true);
 pref("breakpad.reportURL", "");
 
 // base URL for web-based support pages
-pref("app.support.baseURL", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/");
+// PowerFox: the Help items that used it are hidden until they open
+// https://powerfox.morphos.me; no reachable path may resolve a Mozilla URL.
+pref("app.support.baseURL", "about:blank");
 
 // a11y conflicts with e10s support page
 pref("app.support.e10sAccessibilityUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/accessibility-ppt");
@@ -1203,6 +1246,14 @@ pref("browser.uiCustomization.state", "");
 pref("ui.key.menuAccessKeyFocuses", true);
 #endif
 
+// MorphOS: the menu access key is the Amiga key (224, Meta), e.g. right
+// Amiga+F opens File. Alt stays with the keymap, where Alt+letter is an
+// alternate character or dead key on most layouts. Left Amiga+letter can be
+// taken by system hotkeys first.
+#ifdef XP_MORPHOS
+pref("ui.key.menuAccessKey", 224);
+#endif
+
 #ifdef MOZ_GMP
 // Decode using Gecko Media Plugins in <video>, if a system decoder is not
 // availble and the preferred GMP is available.
@@ -1233,6 +1284,17 @@ pref("media.gmp-provider.enabled", true);
 // us to change everybody to true in the future, when desired.
 pref("browser.tabs.remote.autostart.1", false);
 pref("browser.tabs.remote.autostart.2", true);
+#endif
+
+#ifdef XP_MORPHOS
+// No content processes: the whole engine is one static MorphOS program, and
+// launching `powerfox contentproc` would need a second copy of a 100+ MB
+// image plus IPC that the widget layer does not implement.
+pref("browser.tabs.remote.autostart", false);
+pref("browser.tabs.remote.autostart.1", false);
+pref("browser.tabs.remote.autostart.2", false);
+pref("browser.tabs.remote.force-enable", false);
+pref("dom.ipc.processCount", 1);
 #endif
 
 // Enable e10s add-on interposition by default.
@@ -1329,3 +1391,77 @@ pref("prompts.authentication_dialog_abuse_limit", 3);
 
 // Enable full GC WeakRef Support
 pref("javascript.options.weakrefs", true);
+
+// PowerFox: cap the disk cache. SFS writes every file <=8 KB through
+// ROVING_SMALL_WRITE, chopping free space and feeding the slow delete path,
+// and a default profile grew 2446 cache files / 349 MB in one session on the
+// X5000. 50 MB is enough for repeat visits and a fraction of the churn.
+pref("browser.cache.disk.smart_size.enabled", false);
+pref("browser.cache.disk.capacity", 51200);
+// PowerFox: browser.cache.disk.parent_directory is deliberately NOT set, so
+// cache2 follows the profile (CacheFileIOManager::OnProfile's default) on
+// whatever writable disk holds it -- Work:Profiles/<name> in the launchers.
+// Two reasons it must not point at PROGDIR: a PROGDIR: parent makes cache2
+// fail to initialise on a read-only ISO lane, and it collapses the sw/gpu/dev
+// profiles onto one shared cache (and one lock) on the installation drawer.
+// The 50 MB cap above still bounds it wherever it lands.
+#ifdef XP_MORPHOS
+// The media cache is not the disk cache and not the profile: MediaCache opens
+// it through NS_OpenAnonymousTemporaryFile, i.e. a mozilla-temp-* file in
+// NS_OS_TEMP_DIR ($TMPDIR, PROGDIR:tmp only when unset; T: is not a
+// candidate -- SpecialSystemDirectory.cpp). It is unlinked at open and freed
+// on close. Capped at 64 MB instead of the 500 MB default. Re-read on every
+// cache update.
+pref("media.cache_size", 65536);
+#endif
+
+// PowerFox: skip the optional YouTube work (Advanced > YouTube; the last one
+// is about:config only). "Auto": powerfox-youtube.js raises these defaults to
+// true on a single-core machine, so a value set here in user.js or in the
+// prefs window still wins. Changes apply to open tabs immediately.
+pref("bluefox.youtube.skipComments", false);
+pref("bluefox.youtube.skipRelated", false);
+pref("bluefox.youtube.skipShorts", false);
+pref("bluefox.youtube.skipHoverPreview", false);
+pref("bluefox.youtube.noInfiniteScroll", false);
+// Watch pages open in YouTube's embed player, full window, without the watch
+// page's comments and sidebar. "?lite=0" in the URL opens the full page.
+pref("bluefox.youtube.litePlayer", false);
+
+// MorphOS: Kevlar's kevlar_base_sync_mod_chunk holds the single PPC core for
+// minutes while hydrating the watch/home feed; the all.js default of 30 s pops
+// the slow-script dialog repeatedly. 120 s gives the feed time to finish
+// without the dialog churn. The watchdog stays enabled, so a genuinely hung
+// script is still reported.
+#ifdef XP_MORPHOS
+pref("dom.max_script_run_time", 120);
+#endif
+
+// PowerFox: quality ceiling asked of the YouTube player on watch pages.
+// "auto" = "large" (480p) on a single-core machine, no cap otherwise;
+// "best" = never cap; "hd720", "large", "medium", "small" = that cap.
+pref("bluefox.youtube.maxQuality", "auto");
+
+// PowerFox: YouTube renditions above this frame rate are refused
+// (MediaSource.isTypeSupported/canPlayType answer no for framerate > it), so
+// the player never offers them. 0 = no limit. "Auto": powerfox-youtube.js
+// raises the default to 30 on a single-core machine, where 720p60 decodes at
+// half speed and the picture stands still. Applies to pages opened afterwards.
+pref("bluefox.youtube.max-fps", 0);
+
+// PowerFox: when more than half of the video frames are dropped over 5 s of
+// playback, ask the YouTube player for the next lower quality (at most once
+// per 10 s, never below 360p) and say so in the Browser Console.
+pref("bluefox.youtube.auto-step-down", true);
+
+// PowerFox: replace the tab title with the player's frame counters on watch
+// pages (f=decoded d=dropped t=seconds), once a second while visible.
+pref("bluefox.youtube.debugStats", false);
+
+// PowerFox: answer YouTube's cookie consent wall with "Reject all" (SOCS
+// cookie) unless a choice is already stored, so the modal never loads.
+pref("bluefox.youtube.skipConsent", true);
+
+// PowerFox: invert http/https pages so text is light on dark (Preferences >
+// PowerFox). Off by default; applies to open tabs without a restart.
+pref("bluefox.content.darkMode", false);

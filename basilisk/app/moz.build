@@ -8,7 +8,13 @@ DIRS += [
     'profile/extensions',
 ]
 
-GeckoProgram(CONFIG['MOZ_APP_NAME'])
+if CONFIG['OS_TARGET'] == 'MorphOS':
+    # Everything-static build: take the Windows-style path (direct XRE_main
+    # from libxul, xpcomglue_s).  The default 'standalone' linkage would
+    # dlopen libxul.so, which MorphOS cannot load.
+    GeckoProgram(CONFIG['MOZ_APP_NAME'], linkage='dependent')
+else:
+    GeckoProgram(CONFIG['MOZ_APP_NAME'])
 
 JS_PREFERENCE_PP_FILES += [
     'profile/basilisk.js',
@@ -31,9 +37,34 @@ LOCAL_INCLUDES += [
     '/platform/xpcom/build',
 ]
 
-USE_LIBS += [
-    'mozglue',
-]
+if CONFIG['OS_TARGET'] != 'MorphOS':
+    USE_LIBS += [
+        'mozglue',
+    ]
+else:
+    # On MorphOS the compat layer and mozglue are inside libxul (they are part
+    # of the single relocatable blob); linking them here again would duplicate
+    # every symbol they define.
+    #
+    # The loader treats the first allocatable section as the entry when it
+    # cannot use __start, and an allocatable .note.gnu.build-id (added by the
+    # platform LDFLAGS) then becomes the "entry" and faults instantly.  The
+    # engine binary needs no build-id.
+    LDFLAGS += ['-Wl,--build-id=none']
+    SOURCES += ['MorphOSAllocWrap.c']
+    # Allocation tracer (mfbt/MorphOSAllocTrace.c): route the allocator
+    # through it.  A pass-through unless PF_ALLOCTRACE=<file> is set.
+    LDFLAGS += ['-Wl,' + ','.join('--wrap=' + f for f in (
+        'malloc', 'calloc', 'realloc', 'free',
+        'memalign', 'aligned_alloc', 'posix_memalign'))]
+    # Path guard (mfbt/MorphOSCompat.c, MorphOSPathIsSafe): a path whose
+    # volume part cannot be a DOS name fails with ENOENT, and it and unknown
+    # volumes are logged with their callers (bluefox-paths.log).
+    SOURCES += ['MorphOSPathWrap.c']
+    LDFLAGS += ['-Wl,' + ','.join('--wrap=' + f for f in (
+        'open', 'creat', 'fopen', 'freopen', 'stat', 'access', 'opendir',
+        'mkdir', 'rename', 'remove', 'chdir', 'chmod', 'truncate',
+        'getenv'))]
 
 if CONFIG['LIBFUZZER']:
   USE_LIBS += [ 'fuzzer' ]

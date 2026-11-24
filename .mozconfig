@@ -1,0 +1,31 @@
+# MorphOS cross build — first bring-up attempt (works in progress; see
+# PORTING-NOTES.md).  Run from dev/ports/powerfox-classic with
+# dev/env.sh sourced (ppc-morphos-gcc on PATH).
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-morphos
+ac_add_options --target=powerpc-morphos
+ac_add_options --enable-application=basilisk
+# Use the existing COLRv0 emoji font instead of whole-font SVG fallback.
+ac_add_options --enable-bundled-fonts
+# The JIT bring-up is driven from the in-tree JS shell (see
+# dev/notes/JIT-BUILD-PLAN.md §4.4); without this the js subconfigure leaves
+# JS_DISABLE_SHELL=1 and dist/bin/js is never built.
+ac_add_options --enable-js-shell
+# js-ctypes needs libffi for the target.  The bundled 3.1 snapshot does not
+# build with GCC 15's C23 rules and has no POWERPC path in ffi.configure, so a
+# static libffi was cross-built from it (amigaos target = SysV PPC, -std=gnu89)
+# into dev/vendor/libffi, with a libffi.pc for the pkg-config probe.  ctypes is
+# what OS.File and therefore most of the toolkit needs.
+ac_add_options --enable-ctypes
+export PKG_CONFIG_PATH=${MORPHOS_WORK:-$PWD/../../..}/dev/vendor/pkgconfig
+# Native MorphOS programs use libnix; carry -noixemul through compiles and
+# links (the configure machinery strips extra args from CC itself).
+export CC=ppc-morphos-gcc
+export CXX=ppc-morphos-g++
+export CFLAGS="-noixemul"
+export CXXFLAGS="-noixemul"
+export LDFLAGS="-noixemul"
+# The SDK ships ixemul-flavoured <sys/statvfs.h>/<sys/mount.h>: the header
+# probes pass (ixemul types are visible to them) but a -noixemul build
+# cannot use either (libnix has no statvfs; its sys/mount.h needs stdint).
+export ac_cv_header_sys_statvfs_h=no
+export ac_cv_header_sys_mount_h=no
