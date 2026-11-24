@@ -1,0 +1,7 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+component  {5f0b9c1e-6a43-4d3e-8a0f-1b7a2f9c5d10} powerfox-youtube.js
+contract   @powerfox.morphos.org/youtube;1 {5f0b9c1e-6a43-4d3e-8a0f-1b7a2f9c5d10}
+category   profile-after-change powerfox-youtube @powerfox.morphos.org/youtube;1

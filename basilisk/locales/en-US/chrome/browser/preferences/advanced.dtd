@@ -30,6 +30,16 @@
 <!ENTITY checkSpelling.label             "Check my spelling as I type">
 <!ENTITY checkSpelling.accesskey         "t">
 
+<!ENTITY youtubeGroup.label              "YouTube">
+<!ENTITY youtubeSkipComments.label       "Don't load comments">
+<!ENTITY youtubeSkipComments.accesskey   "D">
+<!ENTITY youtubeSkipRelated.label        "Don't load related videos">
+<!ENTITY youtubeSkipRelated.accesskey    "L">
+<!ENTITY youtubeSkipShorts.label         "Don't load Shorts shelves">
+<!ENTITY youtubeSkipShorts.accesskey     "S">
+<!ENTITY youtubeSkipHoverPreview.label   "Don't start the hover preview player">
+<!ENTITY youtubeSkipHoverPreview.accesskey "H">
+
 <!ENTITY dataChoicesTab.label            "Data Choices">
 
 <!ENTITY crashReporterDesc2.label         "Crash reports help &vendorShortName; fix problems and make your browser more stable and secure">

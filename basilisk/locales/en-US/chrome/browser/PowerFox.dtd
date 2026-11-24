@@ -1,7 +1,7 @@
 <!ENTITY TFFuserAgent.title	"User Agent">
 <!ENTITY TFFuserAgent.prompt	"Set user agent to current version of Firefox">
 <!ENTITY TFFuserAgent.prompt2	"Select user agent string to use:">
-<!ENTITY TFFuserAgent.default	"PowerFox (default)">
+<!ENTITY TFFuserAgent.default	"BlueFox (default)">
 
 <!ENTITY TFFpdfViewMode.title	"PDF Viewing">
 <!ENTITY TFFpdfViewMode.prompt	"Use built-in PDF viewer (slower but safer)">
@@ -13,6 +13,14 @@
 <!ENTITY TFFjsOptions.warning	"Disabling JIT may improve stability, but will significantly reduce JavaScript performance.">
 <!ENTITY TFFjsOptions.ion	"Enable Ion JIT compiler">
 <!ENTITY TFFjsOptions.baseline	"Enable Baseline compiler">
+
+<!ENTITY TFFdarkMode.title	"Dark Mode">
+<!ENTITY TFFdarkMode.label	"Force dark mode on websites">
+<!ENTITY TFFdarkMode.prompt	"Applies to http and https pages. Images and video keep their normal colours; pages that are already dark are left alone.">
+
+<!ENTITY TFFgraphics.title	"Graphics">
+<!ENTITY TFFgpuAcceleration.label	"Use hardware acceleration when available">
+<!ENTITY TFFgpuAcceleration.prompt	"Takes effect after restart. Falls back to software if the graphics driver is not supported.">
 
 <!ENTITY TFFsiteSpecificUAs.label	"Site Specific…">
 <!ENTITY TFFsiteSpecificUAs.title	"Site Specific User Agents">
