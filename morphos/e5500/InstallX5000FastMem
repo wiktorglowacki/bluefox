@@ -1,0 +1,30 @@
+.key ARCHIVE/A,DEST/A
+; Execute InstallX5000FastMem Work:home/pfx5000-fastmem.tar.gz Work:home/PFX5000FastMem20261028
+; Use absolute paths. Refuses existing drawers; hashes pin this e5500 build.
+FailAt 1
+If EXISTS "<DEST>" NOREQ
+ Echo "Destination exists; choose a new drawer."
+ Quit 20
+EndIf
+MakeDir "<DEST>"
+System:Development/gg/bin/sha256sum "<ARCHIVE>" >"<DEST>/archive.actual"
+Echo "fd83b05853dbac35a133a739f7f9bf8abf2197e7477eaa92131421330279b046  <ARCHIVE>" >"<DEST>/archive.expected"
+System:Development/gg/bin/cmp -s "<DEST>/archive.expected" "<DEST>/archive.actual"
+System:Development/gg/bin/gzip -dc "<ARCHIVE>" >"<DEST>/browser.tar"
+CD "<DEST>"
+System:Development/gg/bin/tar -xpf browser.tar
+CD package
+System:Development/gg/bin/sha256sum powerfox >"<DEST>/powerfox.actual"
+Echo "89c61c399696f60d0f257a1a5b657d6b7f04f7be36eba3501ec24aec7f80aa5d  powerfox" >"<DEST>/powerfox.expected"
+System:Development/gg/bin/cmp -s "<DEST>/powerfox.expected" "<DEST>/powerfox.actual"
+If EXISTS "ENV:PF_NOJIT" NOREQ
+ Echo "PF_NOJIT is set globally; clear it before this JIT test."
+ Quit 20
+EndIf
+UnSet PF_NOJIT
+Set PF_JIT 2
+MakeDir Profiles
+MakeDir Profiles/Testing
+"powerfox" -no-remote -profile "PROGDIR:Profiles/Testing" about:blank
+Echo "PFX5000-FASTMEM-DONE rc=0"
+Quit 0

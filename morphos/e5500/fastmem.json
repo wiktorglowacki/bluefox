@@ -1,0 +1,40 @@
+{
+  "application_commit": "e69f069ec1dc44742a3f1a41d086ada5938e9369",
+  "platform_commit": "49a3e42cdabaa198d01a81c48d27e3e4f965813a",
+  "buildID": "20261028150333",
+  "browser": {
+    "sha256": "89c61c399696f60d0f257a1a5b657d6b7f04f7be36eba3501ec24aec7f80aa5d",
+    "bytes": 133164108
+  },
+  "zip": {
+    "file": "pfx5000-fastmem.zip",
+    "sha256": "ca82cc36bab0e7e79c9872fc36b47a991af4141aac124936f033026e482a6cd7",
+    "bytes": 78249960
+  },
+  "transport": {
+    "path": "$MORPHOS_WORK/releases/x5000-tests/powerfox-e5500-20261028/fastmem/pfx5000-fastmem.tar.gz",
+    "bytes": 82962722,
+    "sha256": "fd83b05853dbac35a133a739f7f9bf8abf2197e7477eaa92131421330279b046"
+  },
+  "installer": {
+    "path": "$MORPHOS_WORK/releases/x5000-tests/powerfox-install-20261028/InstallX5000FastMem",
+    "bytes": 1272,
+    "sha256": "851cd266f996d11329ef8f8ad2f4611a6e74b464c2ce75d710b22b5a114f6410",
+    "lines": 30,
+    "mode": "644"
+  },
+  "fillLeaf": {
+    "cpuGate": "configured -mcpu=e5500; non-AltiVec source",
+    "flags": "-O2 -fno-builtin -fno-tree-loop-distribute-patterns -fno-tree-vectorize",
+    "nativeTestedTextBytes": 288,
+    "nativeTestedTextSHA256": "5414a9bbbd0879cebd661923c496ccbd149754619f13983a2fda66e708bb559f",
+    "actualLinkedTextMatches": true
+  },
+  "validation": {
+    "bothBuilds": true,
+    "nativeLeafCorrectnessAnd390Timings": true,
+    "wholeBrowser": "PASS_X5000_PAINT_INPUT_NAVIGATION_CTRLQ_CALLER_RC0",
+    "nativeResult": "dev/notes/x5000-fastmem-browser-2026-10-28/RESULT.json"
+  },
+  "referenceArtifactsPreserved": true
+}

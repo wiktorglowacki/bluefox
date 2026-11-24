@@ -1,0 +1,17 @@
+; Launch the browser in this drawer. A script cannot see its own path, and
+; PROGDIR: is not this drawer when the script runs under Execute, so the
+; drawer is the current directory: CD there and Execute RunBlueFox, or start
+; it from its icon (the Workbench starts it in its drawer). PROGDIR: is only
+; the fallback. No FailAt here: Execute shares the caller's fail level.
+If EXISTS "bluefox" NOREQ
+    ; Detach the browser's stdio so the CLI that ran this script is not
+    ; kept alive waiting on the child (Run alone inherits the Shell's output).
+    Run >NIL: <NIL: "bluefox"
+Else
+    If EXISTS "PROGDIR:bluefox" NOREQ
+        Run >NIL: <NIL: "PROGDIR:bluefox"
+    Else
+        Echo "RunBlueFox: no bluefox here. CD to the BlueFox drawer first."
+        Quit 5
+    EndIf
+EndIf

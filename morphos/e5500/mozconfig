@@ -1,0 +1,58 @@
+# X5000/e5500 O3NV recipe; see README.md in this directory.
+# Set MOZCONFIG to this file using an absolute path before invoking mach.
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-e5500-o3nv
+ac_add_options --target=powerpc-morphos
+ac_add_options --enable-application=basilisk
+# Use the existing COLRv0 emoji font instead of whole-font SVG fallback.
+ac_add_options --enable-bundled-fonts
+# The JIT bring-up is driven from the in-tree JS shell (see
+# dev/notes/JIT-BUILD-PLAN.md §4.4); without this the js subconfigure leaves
+# JS_DISABLE_SHELL=1 and dist/bin/js is never built.
+ac_add_options --enable-js-shell
+# js-ctypes needs libffi for the target.  The bundled 3.1 snapshot does not
+# build with GCC 15's C23 rules and has no POWERPC path in ffi.configure, so a
+# static libffi was cross-built from it (amigaos target = SysV PPC, -std=gnu89)
+# into dev/vendor/libffi, with a libffi.pc for the pkg-config probe.  ctypes is
+# what OS.File and therefore most of the toolkit needs.
+ac_add_options --enable-ctypes
+export PKG_CONFIG_PATH=${MORPHOS_WORK:-$PWD/../../..}/dev/vendor/pkgconfig
+# Native MorphOS programs use libnix; carry -noixemul through compiles and
+# links (the configure machinery strips extra args from CC itself).
+export CC=ppc-morphos-gcc
+export CXX=ppc-morphos-g++
+# JS_CODEGEN_PPC_ISEL is the e5500/7450 lane gate for the JIT backend: isel is
+# a POWER6 instruction that the 7450 does not have.  The JIT writes instruction
+# words itself, so an unguarded isel would build on both lanes and trap on a
+# real G4 -- the define, not the assembler, is what keeps the G4 lane clean.
+# JS_CODEGEN_PPC_FCFID is the same gate for int->double conversion: fcfid is
+# optional in PPC 1.x, the 7450 does not implement it, and the e5500 does.
+#
+# JS_CODEGEN_PPC_NO_MCRXR: mcrxr is gone from Power ISA 2.06 (the notes confirm
+# e500mc only), so the JIT must not emit it here; the overflow check falls back
+# to the seven-word emulation on its cold path.  The 7450 executes mcrxr, so
+# this define stays out of every G4 recipe -- that is the A/B.
+#
+# JS_CODEGEN_PPC_CACHELINE64: the P5040's caches have 64-byte lines, so the JIT
+# icache flush gets one line per step instead of two.  The 7450 has 32-byte
+# lines and a 64-byte stride there would skip every second line, so this define
+# is e5500-only as well.
+# 57.3: keep build-machine paths out of __FILE__ strings and debug info.
+# GCC uses the last matching map, so the most specific (objdir) is last.
+_app=$(cd "$(dirname "$MOZCONFIG")/../.." && pwd)
+_dev=$(cd "$_app/../../.." && pwd)
+export CFLAGS="-noixemul -mcpu=e5500 -mtune=e5500 -m32 -mno-powerpc64 -mno-altivec -mno-vsx -DJS_CODEGEN_PPC_ISEL=1 -DJS_CODEGEN_PPC_FCFID=1 -DJS_CODEGEN_PPC_NO_MCRXR=1 -DJS_CODEGEN_PPC_CACHELINE64=1 -ffile-prefix-map=$_dev=. -fmacro-prefix-map=$_dev=. -ffile-prefix-map=$_dev/toolchain/.pkg/gg=. -fmacro-prefix-map=$_dev/toolchain/.pkg/gg=. -ffile-prefix-map=$_app=. -fmacro-prefix-map=$_app=. -ffile-prefix-map=$_app/obj-e5500-o3nv=. -fmacro-prefix-map=$_app/obj-e5500-o3nv=."
+export CXXFLAGS="-noixemul -mcpu=e5500 -mtune=e5500 -m32 -mno-powerpc64 -mno-altivec -mno-vsx -DJS_CODEGEN_PPC_ISEL=1 -DJS_CODEGEN_PPC_FCFID=1 -DJS_CODEGEN_PPC_NO_MCRXR=1 -DJS_CODEGEN_PPC_CACHELINE64=1 -ffile-prefix-map=$_dev=. -fmacro-prefix-map=$_dev=. -ffile-prefix-map=$_dev/toolchain/.pkg/gg=. -fmacro-prefix-map=$_dev/toolchain/.pkg/gg=. -ffile-prefix-map=$_app=. -fmacro-prefix-map=$_app=. -ffile-prefix-map=$_app/obj-e5500-o3nv=. -fmacro-prefix-map=$_app/obj-e5500-o3nv=."
+unset _app _dev
+export LDFLAGS="-noixemul"
+# The SDK ships ixemul-flavoured <sys/statvfs.h>/<sys/mount.h>: the header
+# probes pass (ixemul types are visible to them) but a -noixemul build
+# cannot use either (libnix has no statvfs; its sys/mount.h needs stdint).
+export ac_cv_header_sys_statvfs_h=no
+export ac_cv_header_sys_mount_h=no
+
+# Private e5500 candidate; preserve the released cross-configure contract.
+ac_add_options --cache-file="$(dirname "$MOZCONFIG")/../../obj-e5500-o3nv/config.cache"
+ac_add_options --enable-optimize="-O3 -fno-tree-vectorize -fno-unroll-loops"
+
+# Ship the PowerFox brand (not the unofficial "Nightly" branding).
+ac_add_options --with-branding=basilisk/branding/powerfox

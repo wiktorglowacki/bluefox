@@ -1,0 +1,40 @@
+{
+  "application_commit": "e85613f1a2079405d4d850987255d515b155820a",
+  "platform_commit": "e290ed87bfcacc6ac5ee6a41c1f59c43d1043939",
+  "buildID": "20261028141131",
+  "cpu": "e5500/P5040, no AltiVec/VSX; isel; not G4-compatible",
+  "flags": "Same committed e5500 O3NV recipe as reference.json",
+  "native_browser": {
+    "sha256": "43dedea62b7bb1645255577cffa86e56ab165d8653d7df00e3406cf1f1156103",
+    "bytes": 133166300
+  },
+  "zip": {
+    "file": "pfx5000-current.zip",
+    "bytes": 78249409,
+    "sha256": "9b29c41de033ac4176fe7963d07c9f65b8157a22d2b4c2f1c535dbcbf1df7e21"
+  },
+  "transport_archive": {
+    "path": "$MORPHOS_WORK/releases/x5000-tests/powerfox-e5500-20261028/current/pfx5000-current.tar.gz",
+    "bytes": 82962663,
+    "sha256": "033b1634bf4d4697c5acc0f7be085ef594645db7a0d2c8ca611687385e2106df"
+  },
+  "installer": {
+    "path": "$MORPHOS_WORK/releases/x5000-tests/powerfox-install-20261028/InstallX5000Current",
+    "bytes": 1272,
+    "sha256": "a01d77388800a1b1d6d4988312e1d47d21f960b19060fafca31f062cfdd23c30",
+    "lines": 30,
+    "mode": "644"
+  },
+  "validation": {
+    "current_source_full_build": true,
+    "same_ABI_TLS_config": true,
+    "all42_ZIP_and_tar_hashes_modes": true,
+    "manifestEntries": 41,
+    "native_status": "PASS_X5000_PAINT_ADDRESS_INPUT_NAVIGATION_CTRLQ_NATIVE_RC0",
+    "ISA": "Mapped groups and17 SDK helper bodies match frozen working reference; OS-gated unchanged SDK VMX helpers remain in binary",
+    "raw_js_text_identical_to_frozen_e5500": true,
+    "native_result": "dev/notes/x5000-current-browser-2026-10-28/RESULT.json"
+  },
+  "frozen_reference_preserved": "x5000-e5500-o3nv-20261028; nativef744/ZIP1ccd unchanged",
+  "evidence": "TOPLEVEL notes/e5500-current-2026-10-28/; ROOT-PACKAGE-REVIEW.json independently verifies archives"
+}

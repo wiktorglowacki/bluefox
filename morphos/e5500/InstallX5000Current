@@ -1,0 +1,30 @@
+.key ARCHIVE/A,DEST/A
+; Execute InstallX5000Current Work:home/pfx5000-current.tar.gz Work:home/PFX5000Current20261028
+; Use absolute paths. Refuses existing drawers; hashes pin this e5500 build.
+FailAt 1
+If EXISTS "<DEST>" NOREQ
+ Echo "Destination exists; choose a new drawer."
+ Quit 20
+EndIf
+MakeDir "<DEST>"
+System:Development/gg/bin/sha256sum "<ARCHIVE>" >"<DEST>/archive.actual"
+Echo "033b1634bf4d4697c5acc0f7be085ef594645db7a0d2c8ca611687385e2106df  <ARCHIVE>" >"<DEST>/archive.expected"
+System:Development/gg/bin/cmp -s "<DEST>/archive.expected" "<DEST>/archive.actual"
+System:Development/gg/bin/gzip -dc "<ARCHIVE>" >"<DEST>/browser.tar"
+CD "<DEST>"
+System:Development/gg/bin/tar -xpf browser.tar
+CD package
+System:Development/gg/bin/sha256sum powerfox >"<DEST>/powerfox.actual"
+Echo "43dedea62b7bb1645255577cffa86e56ab165d8653d7df00e3406cf1f1156103  powerfox" >"<DEST>/powerfox.expected"
+System:Development/gg/bin/cmp -s "<DEST>/powerfox.expected" "<DEST>/powerfox.actual"
+If EXISTS "ENV:PF_NOJIT" NOREQ
+ Echo "PF_NOJIT is set globally; clear it before this JIT test."
+ Quit 20
+EndIf
+UnSet PF_NOJIT
+Set PF_JIT 2
+MakeDir Profiles
+MakeDir Profiles/Testing
+"powerfox" -no-remote -profile "PROGDIR:Profiles/Testing" about:blank
+Echo "PFX5000-CURRENT-DONE rc=0"
+Quit 0

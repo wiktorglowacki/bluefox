@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-28",
+  "application_commit": "faf09e50a9b789c095676e1077569d558e2abcf1",
+  "platform_base_commit": "66db3c83d2010efdcf6ee307fd5f365612509486",
+  "platform_patch": {
+    "file": "media/libjpeg/moz.build",
+    "description": "PowerPC SIMD branch also requires CONFIG['HAVE_ALTIVEC']",
+    "original_patch_sha256": "02365557cfd5d7ba7e3ac4245fafab9c2bd5f0a21dfaf9d3b077feb257d1b3af"
+  },
+  "source_note": "Original private build contains only the libjpeg guard beyond these commits; later fullscreen/trace/FastMem changes are not in this artifact.",
+  "original_source": "dev/ports/powerfox-e5500-o3nv-20261028",
+  "original_recipe": "notes/o3nv-astra-review-2026-10-28/mozconfig-e5500-o3nv",
+  "flags": "-O3 -mcpu=e5500 -mtune=e5500 -m32 -mno-powerpc64 -mno-altivec -mno-vsx -fno-tree-vectorize -fno-unroll-loops",
+  "abi": "32-bit MorphOS/libnix (-noixemul); no fast-math",
+  "cpu_compatibility": "e5500/P5040 with isel; separate from generic scalar and G4/AltiVec lanes",
+  "jit": {
+    "backend": "PPC_OSX",
+    "tiers": "default Baseline + Ion",
+    "local_PF_JIT": "2"
+  },
+  "configure": {
+    "reference_cache_sha256": "29f5510057ad9369afe2077ec599cc3159853040c2d1e8abead75cb4a8607579",
+    "HAVE_ALTIVEC": false,
+    "HAVE_THREAD_TLS_KEYWORD": 1,
+    "tls": "emulated TLS",
+    "HAVE_DLOPEN": "absent",
+    "skia_only_flags": "-mlongcall"
+  },
+  "generated_headers": {
+    "mozilla-config.h": {
+      "exact_byte_match": true,
+      "reference_sha256": "2bbc07c9fdd636dca03600f2250cf05ec5f5a270c9d17dc82236bced432660b2",
+      "candidate_sha256": "2bbc07c9fdd636dca03600f2250cf05ec5f5a270c9d17dc82236bced432660b2"
+    },
+    "js/src/js-confdefs.h": {
+      "exact_byte_match": true,
+      "reference_sha256": "a0e7d4694eac70512a480b26cfacc91f8a1c5e2372a50c85551c3f33468064b1",
+      "candidate_sha256": "a0e7d4694eac70512a480b26cfacc91f8a1c5e2372a50c85551c3f33468064b1"
+    }
+  },
+  "artifact": {
+    "build_id": "20261028104959",
+    "browser": {
+      "sha256": "f744f1d15ff950f959238e32516f3c30de71732ee313dd27ddbaf7a0f8dbd2c7",
+      "bytes": 133173616
+    },
+    "zip": {
+      "file": "PowerFox-MorphOS-e5500-O3NV-private-66db3c83d.zip",
+      "sha256": "1ccd61cc8a4bca05083a37d7ff66ee18fe3ba63b35398f1d6cacb7c413b0b561",
+      "bytes": 78248748,
+      "files": 42,
+      "resources_unchanged_from_donor": 36
+    }
+  },
+  "validation": {
+    "native_shell_checks_each": 29,
+    "ABBA_interpreter_body_time_reduction_percent": {
+      "dispatch": 22.533522,
+      "representative": 16.276648
+    },
+    "browser": "X5000: visible paint, about:blank input, normal exit rc=0 passed",
+    "user_report": "about 20 percent faster",
+    "open_issue": "Later JPEG-startup attempt timed out before chrome; this does not establish a JPEG decode failure."
+  },
+  "evidence": "TOP-LEVEL notes/o3nv-astra-review-2026-10-28/{e5500-build-plan.json,e5500-package.json,e5500-generated-header-parity.json,current-native-readiness.txt}; readiness note predates the later successful browser gate",
+  "checkpoint_validation": "Recipe preserved and checked without a new configure, full build, package or native run; frozen ZIP unchanged.",
+  "platform_checkpoint_commit": "18b037c55472693a1fca9842fa9d147fbba42718",
+  "checkpoint_tag": "x5000-e5500-o3nv-20261028",
+  "installer": {
+    "file": "InstallX5000",
+    "sha256": "ade0cf09bf274b311f72ba9e568b4720aaab563f6dfaeb23ef08f15aeb7bcf64",
+    "transport_archive_sha256": "04577b129ac9b86420a73721121d9c7d2831459feede3c346fc9bee1f6cc9611",
+    "validation": "Existing-destination refusal rc=20 and native cmp rc=0 verified; full fresh-destination chain not rerun as one script. Individual gzip, tar, hash and browser steps passed separately."
+  }
+}

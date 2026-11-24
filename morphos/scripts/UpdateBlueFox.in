@@ -1,0 +1,102 @@
+.KEY TO,OLD
+.BRA {
+.KET }
+.DEF TO Work:Apps/BlueFox
+.DEF OLD Work:Apps/PowerFox
+; Execute EXTRA:UpdateBlueFox [TO <drawer>] [OLD <old drawer>] with the
+; browser closed. TO defaults to Work:Apps/BlueFox.
+; - TO exists: update it in place; an old drawer is left alone.
+; - Else the first existing old drawer (OLD, PowerFox:PowerFox,
+;   Work:Apps/PowerFox) is renamed to TO, so Profiles moves with it intact;
+;   its icon (<old>.info) becomes TO.info unless that already exists.
+;   Rename only works within one volume; otherwise nothing is changed and
+;   the script says which TO to use.
+; - Else TO is created.
+; Only application files are copied; Profiles is never deleted or written.
+FailAt 5
+If NOT EXISTS "EXTRA:browser/bluefox" NOREQ
+    Echo "This CD does not contain the packaged BlueFox application."
+    FailAt 10
+    Quit 20
+EndIf
+FailAt 21
+If NOT EXISTS "{TO}" NOREQ
+    If EXISTS "{OLD}" NOREQ
+        Rename "{OLD}" "{TO}" QUIET
+        If WARN
+            Echo "Could not rename {OLD} to {TO}: Rename failed (other volume, browser running, or missing parent drawer?). Nothing changed."
+            Echo "Use: Execute UpdateBlueFox TO <same volume as {OLD}>:BlueFox OLD {OLD}"
+            FailAt 10
+            Quit 20
+        EndIf
+        Echo "Renamed {OLD} to {TO}; its Profiles moved with it."
+        ; Keep the drawer's icon with it; never overwrite an existing one.
+        If EXISTS "{OLD}.info" NOREQ
+            If NOT EXISTS "{TO}.info" NOREQ
+                Rename "{OLD}.info" "{TO}.info" QUIET
+            EndIf
+        EndIf
+    EndIf
+EndIf
+If NOT EXISTS "{TO}" NOREQ
+    If EXISTS "PowerFox:PowerFox" NOREQ
+        Rename "PowerFox:PowerFox" "{TO}" QUIET
+        If WARN
+            Echo "Could not rename PowerFox:PowerFox to {TO}: Rename failed (other volume, browser running, or missing parent drawer?). Nothing changed."
+            Echo "Use: Execute UpdateBlueFox TO PowerFox:BlueFox OLD PowerFox:PowerFox"
+            FailAt 10
+            Quit 20
+        EndIf
+        Echo "Renamed PowerFox:PowerFox to {TO}; its Profiles moved with it."
+        ; Keep the drawer's icon with it; never overwrite an existing one.
+        If EXISTS "PowerFox:PowerFox.info" NOREQ
+            If NOT EXISTS "{TO}.info" NOREQ
+                Rename "PowerFox:PowerFox.info" "{TO}.info" QUIET
+            EndIf
+        EndIf
+    EndIf
+EndIf
+If NOT EXISTS "{TO}" NOREQ
+    If EXISTS "Work:Apps/PowerFox" NOREQ
+        Rename "Work:Apps/PowerFox" "{TO}" QUIET
+        If WARN
+            Echo "Could not rename Work:Apps/PowerFox to {TO}: Rename failed (other volume, browser running, or missing parent drawer?). Nothing changed."
+            FailAt 10
+            Quit 20
+        EndIf
+        Echo "Renamed Work:Apps/PowerFox to {TO}; its Profiles moved with it."
+        ; Keep the drawer's icon with it; never overwrite an existing one.
+        If EXISTS "Work:Apps/PowerFox.info" NOREQ
+            If NOT EXISTS "{TO}.info" NOREQ
+                Rename "Work:Apps/PowerFox.info" "{TO}.info" QUIET
+            EndIf
+        EndIf
+    EndIf
+EndIf
+If NOT EXISTS "{TO}" NOREQ
+    MakeDir "{TO}"
+    If WARN
+        Echo "Could not create {TO} (does its parent drawer exist?)."
+        FailAt 10
+        Quit 20
+    EndIf
+EndIf
+FailAt 5
+@APP_COPY_COMMANDS@
+Copy "EXTRA:RunBlueFox" TO "{TO}/RunBlueFox" CLONE ERRWARN NOREQ
+; An ISO mount does not carry the Rock Ridge execute bit, and Copy CLONE keeps
+; the source protection, so the installed binary and launcher can end up
+; without the E permission ("not executable"). Grant it after every copy:
+; bluefox gets RWED, the launcher is a script and needs SRWED.
+Protect "{TO}/bluefox" +rwed
+Protect "{TO}/RunBlueFox" +srwed
+; The drawer must not carry both binaries: drop the old one once the new one
+; is in place.
+If EXISTS "{TO}/powerfox" NOREQ
+    Delete "{TO}/powerfox" QUIET FORCE
+EndIf
+Echo "BlueFox updated in {TO}. Existing Profiles are preserved."
+; Start the new binary by its path (RunBlueFox needs its drawer as the
+; current directory), then give the Shell back its default fail level.
+Run >NIL: <NIL: "{TO}/bluefox"
+FailAt 10
