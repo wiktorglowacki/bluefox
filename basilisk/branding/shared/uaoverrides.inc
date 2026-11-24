@@ -3,7 +3,9 @@
 #define UXP_VERSION @MOZILLA_UAVERSION_U@
 #define UXP_VERSION_SLICE Goanna/@UXP_VERSION@
 #define UXP_DATE_SLICE Goanna/20170101
-#define APP_SLICE Basilisk/@MOZ_APP_VERSION@
+// Fixed: these overrides present the Basilisk identity the sites were tested
+// with, which does not follow the application version of a rebranded build.
+#define APP_SLICE Basilisk/52.9.0
 
 #define GK_VERSION 52.9
 #define GK_SLICE Gecko/20100101

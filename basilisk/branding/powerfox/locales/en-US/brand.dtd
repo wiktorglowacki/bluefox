@@ -2,9 +2,9 @@
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
 
-<!ENTITY  brandShorterName      "PowerFox">
-<!ENTITY  brandShortName        "PowerFox">
-<!ENTITY  brandFullName         "PowerFox">
-<!ENTITY  vendorShortName       "PowerFox">
-<!ENTITY  vendorFullName        "PowerFox">
+<!ENTITY  brandShorterName      "BlueFox">
+<!ENTITY  brandShortName        "BlueFox">
+<!ENTITY  brandFullName         "BlueFox">
+<!ENTITY  vendorShortName       "BlueFox">
+<!ENTITY  vendorFullName        "BlueFox">
 <!ENTITY  trademarkInfo.part1   " ">

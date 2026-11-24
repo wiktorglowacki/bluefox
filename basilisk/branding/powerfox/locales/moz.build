@@ -4,5 +4,6 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 DEFINES['MOZ_DISTRIBUTION_ID_UNQUOTED'] = CONFIG['MOZ_DISTRIBUTION_ID']
+DEFINES['MOZ_APP_VENDOR'] = CONFIG['MOZ_APP_VENDOR']
 
 JAR_MANIFESTS += ['jar.mn']

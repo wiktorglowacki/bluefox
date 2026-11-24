@@ -1,0 +1,272 @@
+{
+  "source_collection": "$MORPHOS_WORK/bluefox-artwork",
+  "source_manifest_entries_verified": 73,
+  "source_masters_preserved": [
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/README.md",
+      "sha256": "b4be7d8e357796fe1f2cfbb8da8f9732c687563361fa801a9335f6411ed1f355"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/manifest.json",
+      "sha256": "e2ca069c41c1bc73e6f19bf63289e37b6bc24ebbe0d7073aeab978e0e7533abf"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/validation.json",
+      "sha256": "574229fab2c8839f6e50dd5aae7e87b9e8a578f455cdd81c54a9fdf428344ea5"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/source/bluefox-approved-front-1024.png",
+      "sha256": "ca3be2c5bb322f6567e3a889cbb27cd81777558ea82185305c3aa22440b4745f"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/source/bluefox-approved-original-1254.png",
+      "sha256": "9c1024d733a19e833ce40f635ebdb4016472a74426b1186420c1052b14811f76"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/blender/BlueFox-for-MorphOS.blend",
+      "sha256": "2d4a51d9ca45a671ab295ae96a18b76df4764ba86c0b1eb9d52ac2b4373bf6fd"
+    },
+    {
+      "path": "$MORPHOS_WORK/bluefox-artwork/source/wordmark-font-license.txt",
+      "sha256": "9bbec65913d366662fbd558f99ab12369674c8b646ae39c260e18c64365e7b76"
+    }
+  ],
+  "installed": [
+    {
+      "source": "browser-assets/content/about-background.png",
+      "destination": "basilisk/branding/powerfox/content/about-background.png",
+      "sha256": "f6efb18789aa285d93b1affbfc0d3a3c4e9840a506d40ee488f9daebe95a079e",
+      "bytes": 212609,
+      "previous_bytes": 697385,
+      "dimensions": [
+        2002,
+        1100
+      ],
+      "mode": "RGB",
+      "alpha_range": null
+    },
+    {
+      "source": "browser-assets/content/about-logo-bloom.png",
+      "destination": "basilisk/branding/powerfox/content/about-logo-bloom.png",
+      "sha256": "5efbd504ee39331d6ede73e32034ab12fbc04c3518a4c9d07007b1a09583c20b",
+      "bytes": 188238,
+      "previous_bytes": 99615,
+      "dimensions": [
+        384,
+        384
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/content/about-logo.png",
+      "destination": "basilisk/branding/powerfox/content/about-logo.png",
+      "sha256": "2f96eec4fc7c3be62eac7ab0b5b549280ba619fda8fc752fe6c32a9d72766e1f",
+      "bytes": 52767,
+      "previous_bytes": 125333,
+      "dimensions": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/content/about-logo@2x.png",
+      "destination": "basilisk/branding/powerfox/content/about-logo@2x.png",
+      "sha256": "5efbd504ee39331d6ede73e32034ab12fbc04c3518a4c9d07007b1a09583c20b",
+      "bytes": 188238,
+      "previous_bytes": 125333,
+      "dimensions": [
+        384,
+        384
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/content/about-wordmark.svg",
+      "destination": "basilisk/branding/powerfox/content/about-wordmark.svg",
+      "sha256": "c8c0a558b5c537a62147f5733e4da86e2e41ddc1ffacb030736448119a565260",
+      "bytes": 4851,
+      "previous_bytes": 2904,
+      "svg_attributes": {
+        "width": "212",
+        "height": "48",
+        "viewBox": "0 0 212 48",
+        "role": "img",
+        "aria-labelledby": "title desc"
+      }
+    },
+    {
+      "source": "browser-assets/content/icon48.png",
+      "destination": "basilisk/branding/powerfox/content/icon48.png",
+      "sha256": "3693129012594ef6e2e6978af91b00bc26f8ddc56c732b8d90d04393112210f6",
+      "bytes": 4852,
+      "previous_bytes": 2494,
+      "dimensions": [
+        48,
+        48
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/content/icon64.png",
+      "destination": "basilisk/branding/powerfox/content/icon64.png",
+      "sha256": "39cce255d1edec747ab69b291d2abbf13a12a02888764a2313daf006f08663ac",
+      "bytes": 7938,
+      "previous_bytes": 3349,
+      "dimensions": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/content/identity-icons-brand.svg",
+      "destination": "basilisk/branding/powerfox/content/identity-icons-brand.svg",
+      "sha256": "93162f44c938156368006793ac2de994e9bf5b1a2391b3a73cfe0fdec5d0630c",
+      "bytes": 1040,
+      "previous_bytes": 7775,
+      "svg_attributes": {
+        "width": "32",
+        "height": "32",
+        "viewBox": "0 0 40 40",
+        "role": "img",
+        "aria-labelledby": "title desc"
+      }
+    },
+    {
+      "source": "browser-assets/content/silhouette-40.svg",
+      "destination": "basilisk/branding/powerfox/content/silhouette-40.svg",
+      "sha256": "bd1df8f3ff30fff7a1a1ed255915b11356bd18c7cf12a6873c857a9cb03311bb",
+      "bytes": 1040,
+      "previous_bytes": 151165,
+      "svg_attributes": {
+        "width": "40",
+        "height": "40",
+        "viewBox": "0 0 40 40",
+        "role": "img",
+        "aria-labelledby": "title desc"
+      }
+    },
+    {
+      "source": "browser-assets/default16.png",
+      "destination": "basilisk/branding/powerfox/default16.png",
+      "sha256": "75573268d8aaae0694fdd8a8efbc17bca6b372105dd5540a5d477ba78babc256",
+      "bytes": 843,
+      "previous_bytes": 690,
+      "dimensions": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/default32.png",
+      "destination": "basilisk/branding/powerfox/default32.png",
+      "sha256": "c3e4626c8f4a8da12e6c99db1a9127325da23efbdc3f52a73d29cb87f9740604",
+      "bytes": 2475,
+      "previous_bytes": 1576,
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/default48.png",
+      "destination": "basilisk/branding/powerfox/default48.png",
+      "sha256": "3693129012594ef6e2e6978af91b00bc26f8ddc56c732b8d90d04393112210f6",
+      "bytes": 4852,
+      "previous_bytes": 2494,
+      "dimensions": [
+        48,
+        48
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "browser-assets/mozicon128.png",
+      "destination": "basilisk/branding/powerfox/mozicon128.png",
+      "sha256": "7c2b40c3394320035cdd16c2ed3449bd58edf11fb0043fb9204c0901e0933485",
+      "bytes": 25622,
+      "previous_bytes": 7212,
+      "dimensions": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "source": "ambient/bluefox-normal-64.png",
+      "destination": "morphos/branding/bluefox/bluefox-normal-64.png",
+      "sha256": "39cce255d1edec747ab69b291d2abbf13a12a02888764a2313daf006f08663ac",
+      "bytes": 7938,
+      "usage": "Ambient artwork source only; not an encoded native .info or installer"
+    },
+    {
+      "source": "ambient/bluefox-selected-64.png",
+      "destination": "morphos/branding/bluefox/bluefox-selected-64.png",
+      "sha256": "f9575fe6227dc4d9b6a0853a280c02927ba7387d19bd218b059d9f011ed169bb",
+      "bytes": 8759,
+      "usage": "Ambient artwork source only; not an encoded native .info or installer"
+    },
+    {
+      "source": "ambient/bluefox-normal-128.png",
+      "destination": "morphos/branding/bluefox/bluefox-normal-128.png",
+      "sha256": "7c2b40c3394320035cdd16c2ed3449bd58edf11fb0043fb9204c0901e0933485",
+      "bytes": 25622,
+      "usage": "Ambient artwork source only; not an encoded native .info or installer"
+    },
+    {
+      "source": "ambient/bluefox-selected-128.png",
+      "destination": "morphos/branding/bluefox/bluefox-selected-128.png",
+      "sha256": "798a291f3c22a02a737db7fcafb3e2194b45767bddeff90f6a2cdef7821a682e",
+      "bytes": 27701,
+      "usage": "Ambient artwork source only; not an encoded native .info or installer"
+    }
+  ],
+  "checks": [
+    "all73 supplied manifest hashes verified before copy",
+    "13 browser asset files byte-identical to source",
+    "PNG decoding, dimensions and alpha inspected",
+    "3 SVGs parse, use only vector paths/metadata, no script/font/image/external references",
+    "existing branding jar sources resolve; chrome filenames unchanged"
+  ],
+  "runtime": "Native Mac/MorphOS visual and Ambient .info checks not executed by this integration",
+  "identity": "No configuration, profile path, app identifier, UA bytes or launcher changes"
+}
