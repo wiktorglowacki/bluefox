@@ -208,7 +208,7 @@ pref("general.useragent.locale", "@AB_CD@");
 pref("general.skins.selectedSkin", "classic/1.0");
 
 pref("general.smoothScroll", true);
-#ifdef UNIX_BUT_NOT_MAC
+#if defined(UNIX_BUT_NOT_MAC) && !defined(XP_MORPHOS)
 pref("general.autoScroll", false);
 #else
 pref("general.autoScroll", true);
