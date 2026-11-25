@@ -24,9 +24,9 @@
   <preference id="javascript.options.baselinejit"
               name="javascript.options.baselinejit"
               type="bool"/>
-  <preference id="bluefox.content.darkMode"
-              name="bluefox.content.darkMode"
-              type="bool"/>
+  <preference id="browser.display.prefers_color_scheme"
+              name="browser.display.prefers_color_scheme"
+              type="int"/>
   <preference id="morphos.gpu.acceleration"
               name="morphos.gpu.acceleration"
               type="bool"/>
@@ -113,7 +113,9 @@
   <vbox>
       <checkbox id="darkModeCheckbox"
                 label="&TFFdarkMode.label;"
-                preference="bluefox.content.darkMode"/>
+                onsyncfrompreference="return gPowerFoxPane.readDarkMode();"
+                onsynctopreference="return gPowerFoxPane.writeDarkMode();"
+                preference="browser.display.prefers_color_scheme"/>
       <description>&TFFdarkMode.prompt;</description>
   </vbox>
 </groupbox>

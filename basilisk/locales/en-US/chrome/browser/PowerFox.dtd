@@ -15,8 +15,8 @@
 <!ENTITY TFFjsOptions.baseline	"Enable Baseline compiler">
 
 <!ENTITY TFFdarkMode.title	"Dark Mode">
-<!ENTITY TFFdarkMode.label	"Force dark mode on websites">
-<!ENTITY TFFdarkMode.prompt	"Applies to http and https pages. Images and video keep their normal colours; pages that are already dark are left alone.">
+<!ENTITY TFFdarkMode.label	"Prefer dark mode on websites">
+<!ENTITY TFFdarkMode.prompt	"Tells websites you prefer dark colours (prefers-color-scheme: dark) without forcing colour inversion.">
 
 <!ENTITY TFFgraphics.title	"Graphics">
 <!ENTITY TFFgpuAcceleration.label	"Use hardware acceleration when available">

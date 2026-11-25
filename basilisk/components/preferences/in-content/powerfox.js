@@ -65,6 +65,18 @@ var gPowerFoxPane = {
     return (!(nupref.checked));
   },
 
+  // browser.display.prefers_color_scheme: 0 = disabled, 1 = light, 2 = dark.
+  readDarkMode: function ()
+  {
+    var pref = document.getElementById("browser.display.prefers_color_scheme");
+    return pref.value == 2;
+  },
+  writeDarkMode: function ()
+  {
+    var checkbox = document.getElementById("darkModeCheckbox");
+    return checkbox.checked ? 2 : 1;
+  },
+
   // Find and set the appropriate UA string based on the UA template.
   // Keep in sync with powerfox-ssua.xul and powerfox.xul
   validUA : {
