@@ -16,7 +16,7 @@
 
 <!ENTITY TFFdarkMode.title	"Dark Mode">
 <!ENTITY TFFdarkMode.label	"Prefer dark mode on websites">
-<!ENTITY TFFdarkMode.prompt	"Tells websites you prefer dark colours (prefers-color-scheme: dark) without forcing colour inversion.">
+<!ENTITY TFFdarkMode.prompt	"Advertises standard prefers-color-scheme: dark support so websites use their native dark theme.">
 
 <!ENTITY TFFgraphics.title	"Graphics">
 <!ENTITY TFFgpuAcceleration.label	"Use hardware acceleration when available">

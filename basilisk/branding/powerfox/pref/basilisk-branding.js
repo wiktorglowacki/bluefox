@@ -6,12 +6,9 @@
 #filter emptyLines
 
 // Set defines to construct URLs
-#define BRANDING_BASEURL powerfox.org
+#define BRANDING_BASEURL bluefox.morphos.me
 #define BRANDING_SITEURL @BRANDING_BASEURL@
-// Future site and update host. Nothing is served from it yet, and this package
-// carries no updater binary, so every pref below that would reach it is either
-// a link only or inert.
-#define POWERFOX_UPDATER_BASEURL https://powerfox.morphos.me
+#define POWERFOX_UPDATER_BASEURL https://bluefox.morphos.me
 
 // Shared Branding Preferences
 // XXX: These should REALLY go back to application preferences
@@ -19,17 +16,15 @@
 
 // Branding Specific Preferences
 pref("startup.homepage_override_url", "");
-// No first-run page: https://powerfox.morphos.me/welcome.html is not live.
 // "about:blank" reads as "no override tab" in nsBrowserContentHandler.
 pref("startup.homepage_welcome_url", "about:blank");
 pref("startup.homepage_welcome_url.additional", "");
 
-// Version release notes
-// Nothing is published yet; about:blank leaves the About dialog link inert.
-pref("app.releaseNotesURL", "about:blank");
+// Version release notes (About dialog "What's new" link)
+pref("app.releaseNotesURL", "https://bluefox.morphos.me/releases/");
 
-// Vendor home page (link only; the site is not live yet)
-pref("app.vendorURL", "https://powerfox.morphos.me");
+// Vendor home page
+pref("app.vendorURL", "https://bluefox.morphos.me");
 
 // Application update is off. The empty URL is what stops a check: without it
 // this file would inherit the aus5.mozilla.org default from basilisk.js, which
@@ -37,18 +32,11 @@ pref("app.vendorURL", "https://powerfox.morphos.me");
 // reverse-alphabetically) but is overridden by whatever this file defines.
 pref("app.update.url", "");
 
-// The AUS endpoints are kept for the channel that will serve them, commented
-// out so that no build reaches a host that is not there. The 6 in the path is
-// the AUS API version, not the browser version.
+// The AUS endpoints are kept commented out so no build performs automatic
+// background update checks.
 //pref("app.update.url", "@POWERFOX_UPDATER_BASEURL@/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml");
-// URL user can browse to manually if for some reason all update installation
-// attempts fail.
-//pref("app.update.url.manual", "@POWERFOX_UPDATER_BASEURL@/");
-// A default value for the "More information about this update" link
-// supplied in the "An update is available" page of the update wizard.
-//pref("app.update.url.details", "@POWERFOX_UPDATER_BASEURL@/releases/%VERSION%");
-pref("app.update.url.manual", "about:");
-pref("app.update.url.details", "about:");
+pref("app.update.url.manual", "https://bluefox.morphos.me/#downloads");
+pref("app.update.url.details", "https://bluefox.morphos.me/releases/");
 
 // PowerFox updates are presented as manual downloads from GitHub releases, and
 // this package ships no updater binary, so application update stays off. The

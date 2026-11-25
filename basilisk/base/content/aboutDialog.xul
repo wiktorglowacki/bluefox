@@ -144,7 +144,7 @@
       <hbox pack="center">
         <label class="text-link bottom-link" useoriginprincipal="true" href="about:license">&bottomLinks.license;</label>
         <label class="text-link bottom-link" useoriginprincipal="true" href="about:rights">&bottomLinks.rights;</label>
-        <label class="text-link bottom-link" href="https://www.palemoon.org/privacy.shtml">&bottomLinks.privacy;</label>
+        <label class="text-link bottom-link" href="https://bluefox.morphos.me">bluefox.morphos.me</label>
       </hbox>
       <description id="trademark">&trademarkInfo.part1;</description>
     </vbox>

@@ -968,16 +968,15 @@ pref("browser.zoom.updateBackgroundTabs", true);
 // The breakpad report server to link to in about:crashes
 pref("breakpad.reportURL", "");
 
-// base URL for web-based support pages
-// PowerFox: the Help items that used it are hidden until they open
-// https://powerfox.morphos.me; no reachable path may resolve a Mozilla URL.
-pref("app.support.baseURL", "about:blank");
+// base URL for web-based support pages (trailing # keeps static Hugo guide
+// URLs valid when callers append topic slugs).
+pref("app.support.baseURL", "https://bluefox.morphos.me/guide/#");
 
 // a11y conflicts with e10s support page
-pref("app.support.e10sAccessibilityUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/accessibility-ppt");
+pref("app.support.e10sAccessibilityUrl", "https://bluefox.morphos.me/guide/");
 
 // base url for web-based feedback pages
-pref("app.feedback.baseURL", "https://powerfox.org");
+pref("app.feedback.baseURL", "https://bluefox.morphos.me");
 
 // Name of alternate about: page for certificate errors (when undefined, defaults to about:neterror)
 pref("security.alternate_certificate_error_page", "certerror");
