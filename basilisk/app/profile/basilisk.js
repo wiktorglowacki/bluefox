@@ -334,11 +334,9 @@ pref("browser.download.loglevel", "Error");
 pref("browser.download.saveLinkAsFilenameTimeout", 4000);
 
 #ifdef XP_MORPHOS
-// MorphOS has no native save-as dialog of its own; the toolkit XUL picker is
-// the only one, and it is modal.  Download straight into the downloads folder
-// ("PROGDIR:Downloads" through the DfltDwnld fallback in the directory
-// service) so that a download completes even when no picker can be shown.
-// "Save link as" and the picker itself are still available on demand.
+// Download straight into PROGDIR:Downloads by default (DfltDwnld fallback)
+// so downloads start without prompting; native ASL Save-As is used for
+// "Save Link As" or when "Always ask" is enabled in Preferences.
 pref("browser.download.useDownloadDir", true);
 #else
 pref("browser.download.useDownloadDir", false);
@@ -1248,12 +1246,16 @@ pref("browser.uiCustomization.state", "");
 pref("ui.key.menuAccessKeyFocuses", true);
 #endif
 
-// MorphOS: the menu access key is the Amiga key (224, Meta), e.g. right
-// Amiga+F opens File. Alt stays with the keymap, where Alt+letter is an
-// alternate character or dead key on most layouts. Left Amiga+letter can be
-// taken by system hotkeys first.
+// MorphOS: Right-Amiga (224, Meta) is the native command accelerator, matching
+// Ambient/Wayfarer/OWB. Disable menu access keys so R-Amiga+V/F/T/B invoke
+// commands instead of opening View/File/Tools/Bookmarks menus, and keep Alt
+// free for keymap dead keys.
 #ifdef XP_MORPHOS
-pref("ui.key.menuAccessKey", 224);
+pref("ui.key.accelKey", 224);
+pref("ui.key.menuAccessKey", 0);
+pref("ui.key.menuAccessKeyFocuses", false);
+// Semicolon-separated Name=ipp://host[:631]/ipp/print entries
+pref("print.morphos.ipp.printers", "");
 #endif
 
 #ifdef MOZ_GMP

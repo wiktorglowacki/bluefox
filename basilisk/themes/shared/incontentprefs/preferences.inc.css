@@ -96,7 +96,7 @@ treecol {
 }
 
 #category-powerfox > .category-icon {
-  list-style-image: url("chrome://branding/content/identity-icons-brand.svg");
+  list-style-image: url("chrome://branding/content/preferences-icon-brand.svg");
 }
 
 @media (max-width: 800px) {

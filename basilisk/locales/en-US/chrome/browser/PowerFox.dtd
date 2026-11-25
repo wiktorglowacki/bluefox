@@ -22,6 +22,10 @@
 <!ENTITY TFFgpuAcceleration.label	"Use hardware acceleration when available">
 <!ENTITY TFFgpuAcceleration.prompt	"Takes effect after restart. Falls back to software if the graphics driver is not supported.">
 
+<!ENTITY TFFprinting.title	"Printing">
+<!ENTITY TFFippPrinters.label	"IPP network printers:">
+<!ENTITY TFFippPrinters.prompt	"Semicolon-separated Name=ipp://host:631/ipp/print entries for network printing.">
+
 <!ENTITY TFFsiteSpecificUAs.label	"Site Specific…">
 <!ENTITY TFFsiteSpecificUAs.title	"Site Specific User Agents">
 <!ENTITY TFFsiteSpecificUAs.add		"Add">

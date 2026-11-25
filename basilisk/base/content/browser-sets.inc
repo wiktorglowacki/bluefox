@@ -5,7 +5,9 @@
 
 #ifdef XP_UNIX
 #ifndef XP_MACOSX
+#ifndef XP_MORPHOS
 #define XP_GNOME 1
+#endif
 #endif
 #endif
 

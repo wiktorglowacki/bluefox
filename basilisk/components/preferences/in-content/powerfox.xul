@@ -30,6 +30,9 @@
   <preference id="morphos.gpu.acceleration"
               name="morphos.gpu.acceleration"
               type="bool"/>
+  <preference id="print.morphos.ipp.printers"
+              name="print.morphos.ipp.printers"
+              type="string"/>
 </preferences>
 
 <stringbundle id="powerFoxBundle"
@@ -122,6 +125,20 @@
                 label="&TFFgpuAcceleration.label;"
                 preference="morphos.gpu.acceleration"/>
       <description>&TFFgpuAcceleration.prompt;</description>
+  </vbox>
+</groupbox>
+
+<groupbox id="printingGroup" data-category="panePowerfox" hidden="true">
+  <caption><label>&TFFprinting.title;</label></caption>
+  <vbox>
+      <hbox align="center">
+          <label control="ippPrintersTextbox">&TFFippPrinters.label;</label>
+          <textbox id="ippPrintersTextbox"
+                   preference="print.morphos.ipp.printers"
+                   flex="1"
+                   placeholder="Printer=ipp://printer.local:631/ipp/print"/>
+      </hbox>
+      <description>&TFFippPrinters.prompt;</description>
   </vbox>
 </groupbox>
 
