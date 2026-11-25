@@ -1419,14 +1419,17 @@ pref("browser.cache.disk.capacity", 51200);
 pref("media.cache_size", 65536);
 #endif
 
-// PowerFox: skip the optional YouTube work (Advanced > YouTube; the last one
-// is about:config only). "Auto": powerfox-youtube.js raises these defaults to
-// true on a single-core machine, so a value set here in user.js or in the
-// prefs window still wins. Changes apply to open tabs immediately.
+// PowerFox: skip the optional YouTube work (Advanced > YouTube; blockPings
+// and noInfiniteScroll are about:config only). "Auto": powerfox-youtube.js
+// raises the auto defaults to true on a single-core machine, so a value set
+// here in user.js or in the prefs window still wins. Changes apply to open
+// tabs immediately.
 pref("bluefox.youtube.skipComments", false);
 pref("bluefox.youtube.skipRelated", false);
 pref("bluefox.youtube.skipShorts", false);
 pref("bluefox.youtube.skipHoverPreview", false);
+pref("bluefox.youtube.skipLiveChat", true);
+pref("bluefox.youtube.blockPings", true);
 pref("bluefox.youtube.noInfiniteScroll", false);
 // Watch pages open in YouTube's embed player, full window, without the watch
 // page's comments and sidebar. "?lite=0" in the URL opens the full page.

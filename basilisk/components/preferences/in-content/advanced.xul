@@ -63,6 +63,9 @@
   <preference id="bluefox.youtube.skipHoverPreview"
               name="bluefox.youtube.skipHoverPreview"
               type="bool"/>
+  <preference id="bluefox.youtube.skipLiveChat"
+              name="bluefox.youtube.skipLiveChat"
+              type="bool"/>
 
   <!-- Network tab -->
   <preference id="network.dns.prefetch"
@@ -239,6 +242,10 @@
                   label="&youtubeSkipHoverPreview.label;"
                   accesskey="&youtubeSkipHoverPreview.accesskey;"
                   preference="bluefox.youtube.skipHoverPreview"/>
+        <checkbox id="skipYouTubeLiveChat"
+                  label="&youtubeSkipLiveChat.label;"
+                  accesskey="&youtubeSkipLiveChat.accesskey;"
+                  preference="bluefox.youtube.skipLiveChat"/>
       </groupbox>
     </tabpanel>
 

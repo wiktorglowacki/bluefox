@@ -39,6 +39,8 @@
 <!ENTITY youtubeSkipShorts.accesskey     "S">
 <!ENTITY youtubeSkipHoverPreview.label   "Don't start the hover preview player">
 <!ENTITY youtubeSkipHoverPreview.accesskey "H">
+<!ENTITY youtubeSkipLiveChat.label       "Don't load live chat">
+<!ENTITY youtubeSkipLiveChat.accesskey   "i">
 
 <!ENTITY dataChoicesTab.label            "Data Choices">
 

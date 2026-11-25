@@ -82,6 +82,8 @@ const PREF_COMMENTS = "bluefox.youtube.skipComments";
 const PREF_RELATED = "bluefox.youtube.skipRelated";
 const PREF_SHORTS = "bluefox.youtube.skipShorts";
 const PREF_HOVER = "bluefox.youtube.skipHoverPreview";
+const PREF_LIVE_CHAT = "bluefox.youtube.skipLiveChat";
+const PREF_BLOCK_PINGS = "bluefox.youtube.blockPings";
 const PREF_SCROLL = "bluefox.youtube.noInfiniteScroll";
 const PREF_QUALITY = "bluefox.youtube.maxQuality";
 const PREF_STATS = "bluefox.youtube.debugStats";
@@ -90,8 +92,8 @@ const PREF_LITE = "bluefox.youtube.litePlayer";
 const PREF_MAX_FPS = "bluefox.youtube.max-fps";
 const PREF_STEP_DOWN = "bluefox.youtube.auto-step-down";
 const PREFS = [PREF_COMMENTS, PREF_RELATED, PREF_SHORTS, PREF_HOVER,
-  PREF_SCROLL, PREF_QUALITY, PREF_STATS, PREF_CONSENT, PREF_LITE,
-  PREF_MAX_FPS, PREF_STEP_DOWN];
+  PREF_LIVE_CHAT, PREF_BLOCK_PINGS, PREF_SCROLL, PREF_QUALITY, PREF_STATS,
+  PREF_CONSENT, PREF_LITE, PREF_MAX_FPS, PREF_STEP_DOWN];
 // Default true on a single-core machine (see _startup).
 const PREFS_AUTO = [PREF_COMMENTS, PREF_RELATED, PREF_SHORTS, PREF_HOVER,
   PREF_SCROLL, PREF_LITE];
@@ -115,6 +117,18 @@ const OVERLAY_CSS = "data:text/css;charset=utf-8," + encodeURIComponent(
   "player-controls-background-container { display: none !important; }" +
   "}");
 const STYLESHEET_SERVICE = "@mozilla.org/content/style-sheet-service;1";
+
+// Hard-hide Ambient Mode blur layers (and live chat when skipLiveChat is on)
+// regardless of overlay mode or DOM recreation.
+const LITE_CSS_BASE = "data:text/css;charset=utf-8," + encodeURIComponent(
+  '@-moz-document domain("youtube.com") {' +
+  "#cinematics, #cinematic-container { display: none !important; }" +
+  "}");
+const LITE_CSS_CHAT = "data:text/css;charset=utf-8," + encodeURIComponent(
+  '@-moz-document domain("youtube.com") {' +
+  "#cinematics, #cinematic-container { display: none !important; }" +
+  "ytd-live-chat-frame, #chat { display: none !important; }" +
+  "}");
 
 // The embed player animates its control bar, menus and spinner on the main
 // thread (CSS transitions plus the keyframe spinner), which saturates the
@@ -301,6 +315,486 @@ function fpsScript(max) {
 })()`;
 }
 
+// Page-world Innertube JSON pruning and synthetic-204 telemetry interception.
+// Only strict booleans are interpolated: evaluated via _pageEval in the page's
+// principal (Cu.Sandbox fallback when CSP omits 'unsafe-eval') before inline
+// scripts define ytInitialData or send pings.
+function pageHooksScript(want) {
+  let cfg = {
+    comments: !!want.comments,
+    related: !!want.related,
+    shorts: !!want.shorts,
+    hover: !!want.hover,
+    liveChat: !!want.liveChat,
+    blockPings: !!want.blockPings,
+  };
+  return `(function () {
+  "use strict";
+  var cfg = ${JSON.stringify(cfg)};
+  var pruned = typeof WeakSet === "function" ? new WeakSet() : null;
+
+  function safeDel(obj, key) {
+    try {
+      if (obj[key] !== undefined) {
+        delete obj[key];
+      }
+    } catch (e) {}
+  }
+
+  function isInnertube(r) {
+    return !!(r && typeof r === "object" && (r.responseContext || r.playerResponse));
+  }
+
+  function isCommentsPanel(ep) {
+    return ep.panelIdentifier === "engagement-panel-comments-section" ||
+      ep.targetId === "engagement-panel-comments-section";
+  }
+
+  function isCommentTeaser(obj) {
+    if (obj.teaserType === "WATCH_UI_TEASER_TYPE_COMMENT") {
+      return true;
+    }
+    if (obj.commentsEntryPointHeaderRenderer !== undefined ||
+        obj.commentsEntryPointTeaserRenderer !== undefined) {
+      return true;
+    }
+    var ks = Object.keys(obj);
+    if (ks.length === 1) {
+      var v = obj[ks[0]];
+      if (v && typeof v === "object" &&
+          v.teaserType === "WATCH_UI_TEASER_TYPE_COMMENT") {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isShortsShelf(rsr) {
+    if (!rsr || typeof rsr !== "object") {
+      return false;
+    }
+    if (rsr.isShorts) {
+      return true;
+    }
+    if (rsr.icon && typeof rsr.icon.iconType === "string" &&
+        /shorts/i.test(rsr.icon.iconType)) {
+      return true;
+    }
+    var list = rsr.contents;
+    if (Array.isArray(list) && list.length > 0) {
+      var c = list[0];
+      if (c && typeof c === "object") {
+        if (c.reelItemRenderer !== undefined ||
+            c.shortsLockupViewModel !== undefined) {
+          return true;
+        }
+        var ri = c.richItemRenderer && c.richItemRenderer.content;
+        if (ri && (ri.reelItemRenderer !== undefined ||
+            ri.shortsLockupViewModel !== undefined)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function shouldDropItem(item) {
+    if (!item || typeof item !== "object") {
+      return false;
+    }
+    var isr = item.itemSectionRenderer;
+    if (cfg.comments) {
+      if (isr && isr.sectionIdentifier === "comment-item-section") {
+        return true;
+      }
+      if (item.engagementPanelSectionListRenderer &&
+          isCommentsPanel(item.engagementPanelSectionListRenderer)) {
+        return true;
+      }
+      if (isCommentTeaser(item)) {
+        return true;
+      }
+    }
+    if (cfg.related) {
+      if (isr && isr.sectionIdentifier === "related-items") {
+        return true;
+      }
+    }
+    if (cfg.shorts) {
+      if (item.reelShelfRenderer !== undefined ||
+          item.shortsLockupViewModel !== undefined) {
+        return true;
+      }
+      var ri = item.richItemRenderer && item.richItemRenderer.content;
+      if (ri && (ri.shortsLockupViewModel !== undefined ||
+          ri.reelItemRenderer !== undefined)) {
+        return true;
+      }
+      if (item.richShelfRenderer && isShortsShelf(item.richShelfRenderer)) {
+        return true;
+      }
+      var rsr = item.richSectionRenderer && item.richSectionRenderer.content &&
+        item.richSectionRenderer.content.richShelfRenderer;
+      if (rsr && isShortsShelf(rsr)) {
+        return true;
+      }
+      var gs = item.gridShelfViewModel;
+      if (gs && Array.isArray(gs.contents) && gs.contents.length > 0 &&
+          gs.contents[0] && gs.contents[0].shortsLockupViewModel !== undefined) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Single-pass iterative walk; WeakSet prevents re-walking shared objects or
+  // double-assigned ytInitialData (m.youtube.com).
+  function prune(root) {
+    if (!root || typeof root !== "object") {
+      return root;
+    }
+    if (pruned && pruned.has(root)) {
+      return root;
+    }
+    var stack = [root];
+    while (stack.length) {
+      var node = stack.pop();
+      if (!node || typeof node !== "object") {
+        continue;
+      }
+      if (pruned) {
+        if (pruned.has(node)) {
+          continue;
+        }
+        pruned.add(node);
+      }
+      if (Array.isArray(node)) {
+        var w = 0;
+        var mutated = false;
+        for (var i = 0; i < node.length; i++) {
+          var item;
+          try {
+            item = node[i];
+          } catch (e) {
+            continue;
+          }
+          var drop = false;
+          try {
+            drop = shouldDropItem(item);
+          } catch (e) {}
+          if (drop) {
+            mutated = true;
+            continue;
+          }
+          if (w !== i) {
+            try {
+              node[w] = item;
+            } catch (e) {
+              mutated = false;
+              break;
+            }
+          }
+          w++;
+          if (item && typeof item === "object") {
+            stack.push(item);
+          }
+        }
+        if (mutated && w !== node.length) {
+          try {
+            node.length = w;
+          } catch (e) {}
+        }
+        continue;
+      }
+      safeDel(node, "pageVisualEffects");
+      if (cfg.hover) {
+        safeDel(node, "richThumbnail");
+        safeDel(node, "movingThumbnailRenderer");
+        safeDel(node, "inlinePlaybackEndpoint");
+      }
+      if (cfg.liveChat) {
+        safeDel(node, "conversationBar");
+      }
+      if (cfg.related) {
+        try {
+          if (node.twoColumnWatchNextResults &&
+              typeof node.twoColumnWatchNextResults === "object") {
+            safeDel(node.twoColumnWatchNextResults, "secondaryResults");
+          }
+          if (node.itemSectionRenderer &&
+              node.itemSectionRenderer.sectionIdentifier === "related-items") {
+            safeDel(node, "itemSectionRenderer");
+          }
+        } catch (e) {}
+      }
+      if (cfg.comments) {
+        try {
+          if (node.itemSectionRenderer &&
+              node.itemSectionRenderer.sectionIdentifier === "comment-item-section") {
+            safeDel(node, "itemSectionRenderer");
+          }
+          if (node.engagementPanelSectionListRenderer &&
+              isCommentsPanel(node.engagementPanelSectionListRenderer)) {
+            safeDel(node, "engagementPanelSectionListRenderer");
+          }
+        } catch (e) {}
+      }
+      if (cfg.shorts) {
+        safeDel(node, "reelShelfRenderer");
+        safeDel(node, "shortsLockupViewModel");
+        try {
+          if (node.richShelfRenderer && isShortsShelf(node.richShelfRenderer)) {
+            safeDel(node, "richShelfRenderer");
+          }
+        } catch (e) {}
+      }
+      var keys;
+      try {
+        keys = Object.keys(node);
+      } catch (e) {
+        continue;
+      }
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        var val;
+        try {
+          val = node[key];
+        } catch (e) {
+          continue;
+        }
+        if (val && typeof val === "object") {
+          var isTeaser = false;
+          try {
+            isTeaser = cfg.comments && val.teaserType === "WATCH_UI_TEASER_TYPE_COMMENT";
+          } catch (e) {}
+          if (isTeaser) {
+            safeDel(node, key);
+            continue;
+          }
+          stack.push(val);
+        }
+      }
+    }
+    return root;
+  }
+
+  function hookGlobal(name) {
+    try {
+      var cur = window[name];
+      if (cur && typeof cur === "object") {
+        try { prune(cur); } catch (e) {}
+      }
+      Object.defineProperty(window, name, {
+        configurable: true,
+        enumerable: true,
+        get: function () { return cur; },
+        set: function (v) {
+          cur = v;
+          if (v && typeof v === "object") {
+            try { prune(v); } catch (e) {}
+          }
+        }
+      });
+    } catch (e) {}
+  }
+  hookGlobal("ytInitialData");
+  hookGlobal("ytInitialPlayerResponse");
+
+  if (window.JSON && typeof window.JSON.parse === "function") {
+    var origParse = window.JSON.parse;
+    window.JSON.parse = function (text, reviver) {
+      var res = arguments.length > 1
+        ? origParse.call(window.JSON, text, reviver)
+        : origParse.call(window.JSON, text);
+      try {
+        if (isInnertube(res)) {
+          prune(res);
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  if (window.Response && window.Response.prototype &&
+      typeof window.Response.prototype.json === "function") {
+    var origRespJson = window.Response.prototype.json;
+    window.Response.prototype.json = function () {
+      return origRespJson.apply(this, arguments).then(function (res) {
+        try {
+          if (isInnertube(res)) {
+            prune(res);
+          }
+        } catch (e) {}
+        return res;
+      });
+    };
+  }
+
+  if (cfg.blockPings) {
+    // Watch history (api/stats/watchtime) is intentionally left unmatched.
+    var PING_RE = /\\/(api\\/stats\\/(ads|qoe|atr)|ptracking|pagead\\/|youtubei\\/v1\\/log_event|generate_204|csi_204)|(?:^|\\/\\/)[^\\/?#]*doubleclick\\.net(?:[:\\/?#]|$)/;
+    function safeString(u) {
+      try {
+        return typeof u === "string" ? u : (u && typeof u.url === "string" ? u.url : String(u));
+      } catch (e) {
+        return "";
+      }
+    }
+    function isPingUrl(u) {
+      if (!u) {
+        return false;
+      }
+      var s = safeString(u);
+      return !!s && PING_RE.test(s);
+    }
+
+    if (typeof window.fetch === "function" && typeof window.Response === "function") {
+      var origFetch = window.fetch;
+      window.fetch = function (input) {
+        if (isPingUrl(input)) {
+          // Gecko 57 Response.webidl coerces null to "null", throwing on 204.
+          var P = window.Promise || Promise;
+          return P.resolve(new window.Response(undefined, { status: 204 }));
+        }
+        return origFetch.apply(this, arguments);
+      };
+    }
+
+    if (window.navigator && typeof window.navigator.sendBeacon === "function") {
+      var nav = window.navigator;
+      var origBeacon = nav.sendBeacon;
+      var wrappedBeacon = function (url) {
+        if (isPingUrl(url)) {
+          return true;
+        }
+        return origBeacon.apply(this, arguments);
+      };
+      try {
+        Object.defineProperty(nav, "sendBeacon", {
+          configurable: true,
+          writable: true,
+          value: wrappedBeacon
+        });
+      } catch (e) {
+        try {
+          window.Navigator.prototype.sendBeacon = wrappedBeacon;
+        } catch (e2) {}
+      }
+    }
+
+    if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+      var xp = window.XMLHttpRequest.prototype;
+      var origOpen = xp.open;
+      var origSend = xp.send;
+      var origSetHeader = xp.setRequestHeader;
+      var origAbort = xp.abort;
+      var blockedXhr = typeof WeakMap === "function" ? new WeakMap() : null;
+      var shadowProps = ["readyState", "status", "statusText", "responseText",
+        "response", "responseURL"];
+
+      xp.open = function (method, url, async) {
+        var prev = blockedXhr ? blockedXhr.get(this) : this._pfPing;
+        if (prev) {
+          prev.aborted = true;
+          for (var p = 0; p < shadowProps.length; p++) {
+            try { delete this[shadowProps[p]]; } catch (e) {}
+          }
+        }
+        var hit = isPingUrl(url);
+        var next = hit ? { async: async !== false, aborted: false, url: safeString(url) } : null;
+        if (blockedXhr) {
+          if (next) {
+            blockedXhr.set(this, next);
+          } else {
+            blockedXhr.delete(this);
+          }
+        } else {
+          this._pfPing = next;
+        }
+        if (hit) {
+          try {
+            Object.defineProperty(this, "readyState", { configurable: true, get: function () { return 1; } });
+          } catch (e) {}
+          return;
+        }
+        return origOpen.apply(this, arguments);
+      };
+
+      if (typeof origSetHeader === "function") {
+        xp.setRequestHeader = function () {
+          if (blockedXhr ? blockedXhr.get(this) : this._pfPing) {
+            return;
+          }
+          return origSetHeader.apply(this, arguments);
+        };
+      }
+
+      if (typeof origAbort === "function") {
+        xp.abort = function () {
+          var info = blockedXhr ? blockedXhr.get(this) : this._pfPing;
+          if (info) {
+            info.aborted = true;
+            return;
+          }
+          return origAbort.apply(this, arguments);
+        };
+      }
+
+      xp.send = function () {
+        var info = blockedXhr ? blockedXhr.get(this) : this._pfPing;
+        if (!info) {
+          return origSend.apply(this, arguments);
+        }
+        var xhr = this;
+        function isCurrent() {
+          return !info.aborted && (blockedXhr ? blockedXhr.get(xhr) : xhr._pfPing) === info;
+        }
+        function finish() {
+          if (!isCurrent()) {
+            return;
+          }
+          try {
+            Object.defineProperty(xhr, "readyState", { configurable: true, get: function () { return 4; } });
+            Object.defineProperty(xhr, "status", { configurable: true, get: function () { return 204; } });
+            Object.defineProperty(xhr, "statusText", { configurable: true, get: function () { return "No Content"; } });
+            Object.defineProperty(xhr, "responseText", { configurable: true, get: function () { return ""; } });
+            Object.defineProperty(xhr, "response", { configurable: true, get: function () { return ""; } });
+            Object.defineProperty(xhr, "responseURL", { configurable: true, get: function () { return info.url; } });
+          } catch (e) {}
+          var types = ["readystatechange", "load", "loadend"];
+          for (var i = 0; i < types.length; i++) {
+            if (!isCurrent()) {
+              break;
+            }
+            var ev;
+            try {
+              ev = new window.Event(types[i]);
+            } catch (e) {
+              ev = { type: types[i], target: xhr, currentTarget: xhr };
+            }
+            try {
+              if (typeof xhr.dispatchEvent === "function") {
+                xhr.dispatchEvent(ev);
+              } else {
+                var h = xhr["on" + types[i]];
+                if (typeof h === "function") {
+                  h.call(xhr, ev);
+                }
+              }
+            } catch (e) {}
+          }
+        }
+        if (info.async) {
+          window.setTimeout(finish, 0);
+        } else {
+          finish();
+        }
+      };
+    }
+  }
+})()`;
+}
+
 // auto-step-down: the window that is judged, the least time between two
 // steps, and the lowest level a step may go to.  Heights are YouTube's own
 // level names; a level not in the map (auto, unknown) is never a target.
@@ -391,6 +885,8 @@ const SELECTORS_SHORTS = ["ytd-rich-shelf-renderer[is-shorts]",
   "ytd-reel-shelf-renderer", "ytd-reel-item-renderer"];
 // The inline hover player, which starts a media request as soon as it exists.
 const SELECTORS_HOVER = ["ytd-video-preview"];
+// Live chat iframe container on watch/live pages.
+const SELECTORS_LIVE_CHAT = ["ytd-live-chat-frame"];
 // The element that requests the next page once it scrolls into view.  On a
 // watch page only the related list's: the comments section loads its first
 // page through one too.
@@ -417,6 +913,8 @@ function PowerFoxYouTubeService() {
   this.wrappedJSObject = this;
   this._overlaySheet = null;
   this._embedSheet = null;
+  this._liteSheet = null;
+  this._liteSheetChat = null;
   this._docs = new WeakMap();
   this._plans = new WeakMap();
   // doc -> { roots: Set of elements added since the last flush, scheduled }
@@ -429,13 +927,17 @@ function PowerFoxYouTubeService() {
   this._statDocs = new WeakSet();
   // Documents that already carry the idle script.
   this._idleDocs = new WeakSet();
+  // Documents that already carry the Innertube prune / ping hooks.
+  this._pageHookDocs = new WeakSet();
   // The scripts' own cleanup functions, run at quit so no listener outlives
   // the service.  A page that goes away drops its own entry on pagehide.
   this._idleOffs = new Set();
   // doc -> performance.now() of the last auto step down.
   this._stepped = new WeakMap();
+  this._ready = false;
   this._want = { comments: false, related: false, shorts: false, hover: false,
-    scroll: false, quality: null, stats: false, maxFps: 0, stepDown: false };
+    liveChat: false, blockPings: false, scroll: false, quality: null,
+    stats: false, maxFps: 0, stepDown: false };
 }
 
 PowerFoxYouTubeService.prototype = {
@@ -522,6 +1024,12 @@ PowerFoxYouTubeService.prototype = {
         .unregisterSheet(this._embedSheet, Ci.nsIStyleSheetService.USER_SHEET);
       this._embedSheet = null;
     }
+    if (this._liteSheet) {
+      Cc[STYLESHEET_SERVICE].getService(Ci.nsIStyleSheetService)
+        .unregisterSheet(this._liteSheet, Ci.nsIStyleSheetService.USER_SHEET);
+      this._liteSheet = null;
+      this._liteSheetChat = null;
+    }
     for (let topic of ["quit-application", "document-element-inserted",
         "http-on-modify-request"]) {
       try {
@@ -545,6 +1053,8 @@ PowerFoxYouTubeService.prototype = {
       related: Services.prefs.getBoolPref(PREF_RELATED, false),
       shorts: Services.prefs.getBoolPref(PREF_SHORTS, false),
       hover: Services.prefs.getBoolPref(PREF_HOVER, false),
+      liveChat: Services.prefs.getBoolPref(PREF_LIVE_CHAT, true),
+      blockPings: Services.prefs.getBoolPref(PREF_BLOCK_PINGS, true),
       scroll: Services.prefs.getBoolPref(PREF_SCROLL, false),
       quality: quality === QUALITY_AUTO || QUALITIES.has(quality) ? quality : null,
       stats: Services.prefs.getBoolPref(PREF_STATS, false),
@@ -553,6 +1063,26 @@ PowerFoxYouTubeService.prototype = {
       maxFps: Services.prefs.getIntPref(PREF_MAX_FPS, 0),
       stepDown: Services.prefs.getBoolPref(PREF_STEP_DOWN, true),
     };
+    this._ready = true;
+    this._syncLiteSheet();
+  },
+
+  _syncLiteSheet: function () {
+    let wantChat = !!this._want.liveChat;
+    if (this._liteSheet && this._liteSheetChat === wantChat) {
+      return;
+    }
+    try {
+      let sss = Cc[STYLESHEET_SERVICE].getService(Ci.nsIStyleSheetService);
+      if (this._liteSheet) {
+        sss.unregisterSheet(this._liteSheet, Ci.nsIStyleSheetService.USER_SHEET);
+        this._liteSheet = null;
+      }
+      let uri = Services.io.newURI(wantChat ? LITE_CSS_CHAT : LITE_CSS_BASE, null, null);
+      sss.loadAndRegisterSheet(uri, Ci.nsIStyleSheetService.USER_SHEET);
+      this._liteSheet = uri;
+      this._liteSheetChat = wantChat;
+    } catch (e) {}
   },
 
   // A top-level load of a watch URL becomes the embed player.  Frames are left
@@ -670,6 +1200,7 @@ PowerFoxYouTubeService.prototype = {
       return;
     }
     this._capFps(doc);
+    this._installPageHooks(doc);
     this._setPrefCookie(doc);
     this._setConsentCookie();
     this._hookWatchClicks(doc);
@@ -715,15 +1246,27 @@ PowerFoxYouTubeService.prototype = {
   },
 
   // Run a constant script in the page's compartment; its result, or undefined.
+  // When page CSP omits 'unsafe-eval', win.eval throws; fall back to a
+  // same-principal Cu.Sandbox (wantXrays: false), which bypasses page CSP
+  // while mutating the content window directly.
   _pageEval: function (win, source) {
     try {
       return win.eval(source);
     } catch (e) {
-      // Xray may hide eval on a window wrapper; the page's own eval has it,
-      // but a CSP with no 'unsafe-eval' refuses that one.
+      try {
+        if (Cu && typeof Cu.Sandbox === "function" &&
+            typeof Cu.evalInSandbox === "function") {
+          let sb = Cu.Sandbox(win, {
+            sandboxPrototype: win,
+            wantXrays: false,
+            sameZoneAs: win,
+          });
+          return Cu.evalInSandbox(source, sb);
+        }
+      } catch (e2) {}
       try {
         return win.wrappedJSObject.eval(source);
-      } catch (e2) {}
+      } catch (e3) {}
     }
     return undefined;
   },
@@ -738,6 +1281,26 @@ PowerFoxYouTubeService.prototype = {
     if (max > 0 && win) {
       this._pageEval(win, fpsScript(max));
     }
+  },
+
+  // Pre-render JSON pruning and telemetry 204 hooks, installed once per
+  // document at document-element-inserted before inline scripts execute.
+  _installPageHooks: function (doc) {
+    if (this._pageHookDocs.has(doc)) {
+      return;
+    }
+    let want = this._want;
+    let any = want.comments || want.related || want.shorts || want.hover ||
+      want.liveChat || want.blockPings;
+    if (!this._ready && !any) {
+      return;
+    }
+    let win = doc.defaultView;
+    if (!win) {
+      return;
+    }
+    this._pageHookDocs.add(doc);
+    this._pageEval(win, pageHooksScript(want));
   },
 
   // Undo _installIdle for one document: the listeners, the timer, the class.
@@ -856,7 +1419,8 @@ PowerFoxYouTubeService.prototype = {
   _sync: function (doc) {
     let observer = this._docs.get(doc);
     let wanted = this._want.comments || this._want.related ||
-        this._want.shorts || this._want.hover || this._want.scroll;
+        this._want.shorts || this._want.hover || this._want.liveChat ||
+        this._want.scroll;
     if (!wanted) {
       if (observer) {
         observer.disconnect();
@@ -1348,6 +1912,9 @@ PowerFoxYouTubeService.prototype = {
         tags.add(RELATED_LIST);
         ids.add("secondary");
       }
+      if (want.liveChat) {
+        tags.add("ytd-live-chat-frame");
+      }
     } else if (want.shorts) {
       tags.add("ytd-rich-shelf-renderer");
       tags.add("ytd-reel-shelf-renderer");
@@ -1418,6 +1985,9 @@ PowerFoxYouTubeService.prototype = {
       }
       if (this._want.related) {
         selectors = selectors.concat(SELECTORS_RELATED);
+      }
+      if (this._want.liveChat) {
+        selectors = selectors.concat(SELECTORS_LIVE_CHAT);
       }
       if (this._want.scroll) {
         selectors.push(RELATED_LIST + " " + CONTINUATION);
