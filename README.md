@@ -1,10 +1,35 @@
-# PowerFox Classic for MorphOS
+# BlueFox for MorphOS
 
-This fork contains the MorphOS/PowerPC port. Start with
-[MorphOS status, build and handover notes](MORPHOS.md); the `platform` submodule
-contains the engine port. The canonical `morphos` line and release
-history are documented in [the release policy](morphos/releases.md). This is a testing build: YouTube playback remains
-incomplete, and WebGL and WebAssembly are unavailable on MorphOS.
+BlueFox is a native PowerPC web browser for MorphOS, derived from PowerFox
+Classic, Basilisk, and the UXP engine. Version 57.3 targets both **G4/AltiVec**
+and **X5000/e5500** MorphOS systems. The `platform` submodule contains the
+engine port.
+
+Website: [bluefox.morphos.me](https://bluefox.morphos.me)
+
+Clone with `--recurse-submodules` (or run `git submodule update --init --recursive`
+in an existing checkout).
+
+## MorphOS Highlights (57.3)
+
+- **Engine & media**: PowerPC Baseline/Ion JIT, Skia rendering with TinyGL GPU
+  acceleration, FFmpeg/AHI audio & video playback, YouTube playback with built-in
+  YouTube Lite pre-render pruning, WebGL, and native `prefers-color-scheme` dark mode.
+- **Native desktop integration**: Workbench launch (`WBStartup` & `$VER`),
+  single-instance `BLUEFOX.REMOTE` forwarding, `BLUEFOX.1` ARexx port, native
+  `R-Amiga` shortcuts, ASL file picker, MUI modal requesters, Ambient drag & drop
+  and AppIcon iconification, clipboard text & image copy/paste, `SA_StopBlanker`
+  video wake-lock inhibition, and AmigaDOS path fixup in the address bar.
+- **Printing**: native Print Preview, Page Setup, Save to PDF, `PS:`/`PRINTER:`,
+  and direct network `IPP`/`IPPS` printing.
+
+## Documentation & Packaging
+
+- [MorphOS status, build and handover notes](MORPHOS.md)
+- [Build and test guide](morphos/BUILD-TEST-GUIDE.md)
+- [X5000 / e5500 build recipe](morphos/e5500/README.md)
+- [Release policy](morphos/releases.md)
+- [Launch and update scripts](morphos/scripts)
 
 ## Upstream PowerFox Classic
 
@@ -16,7 +41,7 @@ The upstream description and credits below concern the Mac OS X version.
 
 PowerFox Classic is a secure, modern, and open-source web browser for Mac OS X 10.6 Snow Leopard, 10.5 Leopard, 10.4 Tiger, and 10.3 Panther, based on the open-source UXP browser engine and Basilisk browser codebases.
 
-For more information, visit the [PowerFox website](https://powerfox.morphos.me) (being set up; the upstream author's site remains at powerfox.jazzzny.me).
+For more information about upstream PowerFox Classic, visit [powerfox.jazzzny.me](https://powerfox.jazzzny.me).
 
 ## Looking for PowerFox?
 PowerFox Classic was formerly named PowerFox. The new PowerFox, based on Firefox 153 ESR and compatible with Mac OS X 10.7-macOS 10.14, is available from https://github.com/Jazzzny/powerfox.
