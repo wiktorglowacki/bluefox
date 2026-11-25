@@ -36,10 +36,18 @@
 #include "mozilla/WindowsDllBlocklist.h"
 
 #if defined(XP_MORPHOS)
-/* MorphOS takes the PPC main-task stack size from this symbol (bytes, crt0).
- * Gecko's layout/JS recursion overflows the default quickly, so start at
- * 4 MiB and tune from experience (dev/reference/morphosdev-faq-debug.md). */
+/* MorphOS takes the PPC main-task stack size from this symbol (bytes, crt0);
+ * Gecko layout and JS recursion exceed the default stack size. */
 extern "C" unsigned long __stack = 16 * 1024 * 1024;
+#define MORPHOS_STR2(x) #x
+#define MORPHOS_STR(x)  MORPHOS_STR2(x)
+#ifdef APP_VERSION
+extern "C" const char __attribute__((used)) __verstag[] =
+  "\0$VER: BlueFox " MORPHOS_STR(APP_VERSION) " (25.11.2026)";
+#else
+extern "C" const char __attribute__((used)) __verstag[] =
+  "\0$VER: BlueFox 57.3 (25.11.2026)";
+#endif
 extern "C" void MorphOSStopWatchdog(void);
 extern "C" void MorphOSAllocTraceInit(void);
 extern "C" void MorphOSSuppressDosRequesters(void);
@@ -48,6 +56,13 @@ extern "C" void MorphOSSuppressDosRequesters(void);
 #if !defined(MOZ_WIDGET_COCOA)
 #define MOZ_BROWSER_CAN_BE_CONTENTPROC
 #include "../../ipc/contentproc/plugin-container.cpp"
+#endif
+
+#if defined(XP_MORPHOS)
+#include <proto/exec.h>
+#include <proto/dos.h>
+#include <workbench/startup.h>
+#include "../../platform/widget/morphos/MorphOSRemote.h"
 #endif
 
 using namespace mozilla;
@@ -385,39 +400,338 @@ InitXPCOMGlue(const char *argv0, nsIFile **xreDirectory)
   return rv;
 }
 
+#if defined(XP_MORPHOS)
+static bool
+MorphOSAmigaPathToFileURI(const char* aPath, char* aOut, size_t aOutSize)
+{
+  if (!aPath || !*aPath || aOutSize < 10) {
+    return false;
+  }
+
+  static const char kHex[] = "0123456789ABCDEF";
+  const char* prefix = (aPath[0] == '/') ? "file://" : "file:///";
+  size_t pos = strlen(prefix);
+  if (pos >= aOutSize) {
+    return false;
+  }
+  memcpy(aOut, prefix, pos);
+
+  for (const unsigned char* p = reinterpret_cast<const unsigned char*>(aPath);
+       *p != '\0'; ++p) {
+    unsigned char ch = *p;
+    bool safe =
+      (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+      (ch >= '0' && ch <= '9') || ch == '-' || ch == '_' || ch == '.' ||
+      ch == '~' || ch == '/' || ch == ':' || ch == '!' || ch == '$' ||
+      ch == '&' || ch == '\'' || ch == '(' || ch == ')' || ch == '*' ||
+      ch == '+' || ch == ',' || ch == '=' || ch == '@';
+    if (safe) {
+      if (pos + 1 >= aOutSize) {
+        return false;
+      }
+      aOut[pos++] = static_cast<char>(ch);
+    } else {
+      if (pos + 3 >= aOutSize) {
+        return false;
+      }
+      aOut[pos++] = '%';
+      aOut[pos++] = kHex[(ch >> 4) & 0xF];
+      aOut[pos++] = kHex[ch & 0xF];
+    }
+  }
+  aOut[pos] = '\0';
+  return true;
+}
+
+static bool
+MorphOSHasURIScheme(const char* aArg)
+{
+  if (!aArg || !*aArg) {
+    return false;
+  }
+  if (strstr(aArg, "://") != nullptr) {
+    return true;
+  }
+  return strncasecmp(aArg, "about:", 6) == 0 ||
+         strncasecmp(aArg, "data:", 5) == 0 ||
+         strncasecmp(aArg, "chrome:", 7) == 0 ||
+         strncasecmp(aArg, "javascript:", 11) == 0 ||
+         strncasecmp(aArg, "mailto:", 7) == 0 ||
+         strncasecmp(aArg, "view-source:", 12) == 0;
+}
+
+static void
+MorphOSNormalizeURLArg(const char* aArg, char* aOut, size_t aOutSize)
+{
+  if (!aOut || aOutSize == 0) {
+    return;
+  }
+  aOut[0] = '\0';
+  if (!aArg || !*aArg) {
+    return;
+  }
+  if (!MorphOSHasURIScheme(aArg)) {
+    char resolved[1024];
+    if (MorphOSResolveExistingPath(aArg, resolved, sizeof(resolved)) &&
+        MorphOSAmigaPathToFileURI(resolved, aOut, aOutSize)) {
+      return;
+    }
+  }
+  snprintf(aOut, aOutSize, "%s", aArg);
+}
+
+static bool
+MorphOSResolveWBArg(const struct WBArg& aArg, char* aOut, size_t aOutSize)
+{
+  if (!aOut || aOutSize == 0) {
+    return false;
+  }
+  aOut[0] = '\0';
+  // Workbench owns wa_Lock; never UnLock() it.
+  if (aArg.wa_Lock) {
+    if (!NameFromLock(aArg.wa_Lock, reinterpret_cast<STRPTR>(aOut), aOutSize)) {
+      aOut[0] = '\0';
+      return false;
+    }
+    if (aArg.wa_Name && aArg.wa_Name[0] != '\0') {
+      if (!AddPart(reinterpret_cast<STRPTR>(aOut),
+                   reinterpret_cast<CONST_STRPTR>(aArg.wa_Name), aOutSize)) {
+        aOut[0] = '\0';
+        return false;
+      }
+    }
+    return aOut[0] != '\0';
+  }
+  if (aArg.wa_Name && aArg.wa_Name[0] != '\0') {
+    snprintf(aOut, aOutSize, "%s", reinterpret_cast<const char*>(aArg.wa_Name));
+    return true;
+  }
+  return false;
+}
+
+struct MorphOSWorkbenchArgv
+{
+  int argc;
+  char** argv;
+
+  MorphOSWorkbenchArgv() : argc(0), argv(nullptr) {}
+  ~MorphOSWorkbenchArgv()
+  {
+    if (argv) {
+      for (int i = 0; i < argc; ++i) {
+        free(argv[i]);
+      }
+      free(argv);
+    }
+  }
+
+  bool Build(struct WBStartup* aWbs)
+  {
+    LONG numArgs = (aWbs && aWbs->sm_NumArgs > 0 && aWbs->sm_ArgList)
+                   ? aWbs->sm_NumArgs : 0;
+    size_t slots = static_cast<size_t>(numArgs > 0 ? numArgs : 1) + 1;
+    argv = static_cast<char**>(calloc(slots, sizeof(char*)));
+    if (!argv) {
+      return false;
+    }
+
+    char pathBuf[1024];
+    if (numArgs > 0 &&
+        MorphOSResolveWBArg(aWbs->sm_ArgList[0], pathBuf, sizeof(pathBuf))) {
+      argv[0] = strdup(pathBuf);
+    }
+    if (!argv[0]) {
+      argv[0] = strdup("PROGDIR:bluefox");
+    }
+    if (!argv[0]) {
+      return false;
+    }
+    argc = 1;
+
+    for (LONG i = 1; i < numArgs; ++i) {
+      if (!MorphOSResolveWBArg(aWbs->sm_ArgList[i], pathBuf, sizeof(pathBuf))) {
+        continue;
+      }
+      char uriBuf[2048];
+      const char* argStr = MorphOSAmigaPathToFileURI(pathBuf, uriBuf,
+                                                     sizeof(uriBuf))
+                           ? uriBuf : pathBuf;
+      char* copy = strdup(argStr);
+      if (copy) {
+        argv[argc++] = copy;
+      }
+    }
+    argv[argc] = nullptr;
+    return true;
+  }
+};
+
+static bool
+MorphOSProbeFreopen(const char* aPath, FILE* aStream)
+{
+  // Probe with fopen first: a failed freopen closes the existing stream.
+  FILE* probe = fopen(aPath, "w");
+  if (!probe) {
+    return false;
+  }
+  fclose(probe);
+  return freopen(aPath, "w", aStream) != nullptr;
+}
+
+static bool
+MorphOSTryForwardToRunningInstance(int aArgc, char* aArgv[])
+{
+  for (int i = 1; i < aArgc; ++i) {
+    const char* a = aArgv[i];
+    if (!a) {
+      continue;
+    }
+    if (IsArg(a, "no-remote") || IsArg(a, "new-instance") ||
+        IsArg(a, "safe-mode") || IsArg(a, "P") || IsArg(a, "profile") ||
+        IsArg(a, "ProfileManager") || IsArg(a, "CreateProfile") ||
+        IsArg(a, "version") || IsArg(a, "v") || IsArg(a, "h") ||
+        IsArg(a, "help") || IsArg(a, "contentproc") || IsArg(a, "xpcshell") ||
+        IsArg(a, "app")) {
+      return false;
+    }
+  }
+
+  // Allocate reply port outside Forbid(); AllocSignal/AllocMem can break it.
+  struct MsgPort* replyPort = CreateMsgPort();
+  if (!replyPort) {
+    return false;
+  }
+
+  uint32_t baseFlags = 0;
+  const char* urls[32];
+  int urlCount = 0;
+
+  for (int i = 1; i < aArgc; ++i) {
+    const char* a = aArgv[i];
+    if (!a || !*a) {
+      continue;
+    }
+    if (IsArg(a, "new-window")) {
+      baseFlags |= MORPHOS_REMOTE_FLAG_NEWWINDOW;
+      if (i + 1 < aArgc && aArgv[i + 1] && aArgv[i + 1][0] != '-' &&
+          urlCount < 32) {
+        urls[urlCount++] = aArgv[++i];
+      }
+    } else if (IsArg(a, "new-tab")) {
+      baseFlags |= MORPHOS_REMOTE_FLAG_NEWTAB;
+      if (i + 1 < aArgc && aArgv[i + 1] && aArgv[i + 1][0] != '-' &&
+          urlCount < 32) {
+        urls[urlCount++] = aArgv[++i];
+      }
+    } else if (IsArg(a, "url")) {
+      if (i + 1 < aArgc && aArgv[i + 1] && urlCount < 32) {
+        urls[urlCount++] = aArgv[++i];
+      }
+    } else if (a[0] != '-') {
+      if (urlCount < 32) {
+        urls[urlCount++] = a;
+      }
+    }
+  }
+
+  auto sendOne = [&](uint32_t aFlags, const char* aURL) -> bool {
+    struct MorphOSRemoteMsg rmsg;
+    memset(&rmsg, 0, sizeof(rmsg));
+    rmsg.msg.mn_Node.ln_Type = NT_MESSAGE;
+    rmsg.msg.mn_ReplyPort = replyPort;
+    rmsg.msg.mn_Length = sizeof(rmsg);
+    rmsg.magic = MORPHOS_REMOTE_MAGIC;
+    rmsg.flags = aFlags;
+    if (aURL && *aURL) {
+      MorphOSNormalizeURLArg(aURL, rmsg.url, sizeof(rmsg.url));
+    }
+
+    Forbid();
+    struct MsgPort* remotePort =
+      FindPort(reinterpret_cast<CONST_STRPTR>(MORPHOS_REMOTE_PORT_NAME));
+    if (!remotePort) {
+      Permit();
+      return false;
+    }
+    PutMsg(remotePort, &rmsg.msg);
+    Permit();
+    WaitPort(replyPort);
+    GetMsg(replyPort);
+    return rmsg.accepted != 0;
+  };
+
+  bool forwarded = false;
+  if (urlCount == 0) {
+    forwarded = sendOne(baseFlags | MORPHOS_REMOTE_FLAG_SHOW, nullptr);
+  } else {
+    uint32_t openFlags = (baseFlags & MORPHOS_REMOTE_FLAG_NEWWINDOW)
+                         ? baseFlags
+                         : (baseFlags | MORPHOS_REMOTE_FLAG_NEWTAB);
+    for (int i = 0; i < urlCount; ++i) {
+      if (!sendOne(openFlags, urls[i])) {
+        break;
+      }
+      forwarded = true;
+    }
+  }
+
+  DeleteMsgPort(replyPort);
+  return forwarded;
+}
+#endif
+
 int main(int argc, char* argv[], char* envp[])
 {
 #if defined(XP_MORPHOS)
-  /* First: no DOS error requesters ("Please insert volume ...") from here on,
-   * in this process and in every thread it creates.  A requester blocks its
-   * task, and on this one that is the browser.
-   * Only with MOZ_MORPHOS_DOS_REQUESTERS=0 for now; MOZ_MORPHOS_PATH_GUARD=1
-   * is read here too (mfbt/MorphOSCompat.c). */
+  const bool launchedFromWorkbench = (argc == 0);
+  /* Suppress DOS error requesters ("Please insert volume ...") when
+   * MOZ_MORPHOS_DOS_REQUESTERS=0 is set, and initialize the optional path
+   * guard (MOZ_MORPHOS_PATH_GUARD=1). */
   MorphOSSuppressDosRequesters();
   MorphOSAllocTraceInit();   /* PF_ALLOCTRACE=<file>, else nothing */
-  /* Keep detached console output in a file: a launcher starts the browser with
-   * "Run >NIL:" and stdout would otherwise go nowhere.  The file goes to
-   * $MOZ_MORPHOS_LOG_DIR (MorphOSLogPath), PROGDIR: only when that is unset,
-   * so a read-only CD lane writes beside its profile.  freopen is done only
-   * after a plain fopen has proved the path writable: a failed freopen closes
-   * the stream it was given, so a read-only PROGDIR: would leave printf and
-   * stderr dead for the whole process instead of falling back to the console. */
+
+  /* Gate pf.out/pf.err behind explicit logging env vars so the app drawer
+   * stays clean.  Shell launches keep their console streams; Workbench
+   * launches without logging (or when the log path is read-only) redirect to
+   * NIL:. */
   {
-    char logPath[256];
-    FILE* probe;
-    MorphOSLogPath("pf.out", logPath, sizeof(logPath));
-    probe = fopen(logPath, "w");
-    if (probe) {
-      fclose(probe);
-      freopen(logPath, "w", stdout);
-    }
-    MorphOSLogPath("pf.err", logPath, sizeof(logPath));
-    probe = fopen(logPath, "w");
-    if (probe) {
-      fclose(probe);
-      freopen(logPath, "w", stderr);
+    const char* logDir = getenv("MOZ_MORPHOS_LOG_DIR");
+    const char* stdioLog = getenv("MOZ_MORPHOS_STDIO_LOG");
+    bool wantStdioLog =
+      (logDir && logDir[0] != '\0' && logDir[0] != '\n' && logDir[0] != '\r') ||
+      MorphOSEnvValueIsOne(stdioLog);
+    if (wantStdioLog) {
+      char logPath[256];
+      MorphOSLogPath("pf.out", logPath, sizeof(logPath));
+      if (!MorphOSProbeFreopen(logPath, stdout) && launchedFromWorkbench) {
+        MorphOSProbeFreopen("NIL:", stdout);
+      }
+      MorphOSLogPath("pf.err", logPath, sizeof(logPath));
+      if (!MorphOSProbeFreopen(logPath, stderr) && launchedFromWorkbench) {
+        MorphOSProbeFreopen("NIL:", stderr);
+      }
+    } else if (launchedFromWorkbench) {
+      MorphOSProbeFreopen("NIL:", stdout);
+      MorphOSProbeFreopen("NIL:", stderr);
     }
   }
+
+  MorphOSWorkbenchArgv wbArgv;
+  static char* sEmptyEnvp[] = { nullptr };
+  if (launchedFromWorkbench) {
+    struct WBStartup* wbs = reinterpret_cast<struct WBStartup*>(argv);
+    if (!wbArgv.Build(wbs)) {
+      return 255;
+    }
+    argc = wbArgv.argc;
+    argv = wbArgv.argv;
+    envp = sEmptyEnvp;
+  }
+
+  if (MorphOSTryForwardToRunningInstance(argc, argv)) {
+    return 0;
+  }
+
   MorphOSTrace("main");
   // Bring-up helpers intercept native traps and restart the faulting task.
   // Leave normal exception handling intact unless explicitly requested.
