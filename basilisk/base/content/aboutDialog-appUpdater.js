@@ -16,6 +16,8 @@ const PREF_APP_UPDATE_ELEVATE_NEVER    = "app.update.elevate.never";
 var gAppUpdater;
 
 function onUnload(aEvent) {
+  if (!gAppUpdater)
+    return;
   if (gAppUpdater.isChecking)
     gAppUpdater.checker.stopChecking(Components.interfaces.nsIUpdateChecker.CURRENT_CHECK);
   // Safe to call even when there isn't a download in progress.

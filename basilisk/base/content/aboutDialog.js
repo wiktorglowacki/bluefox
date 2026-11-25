@@ -12,14 +12,6 @@ function init(aEvent)
   if (aEvent.target != document)
     return;
 
-#ifdef XP_MORPHOS
-  /* The window is created at the widget's default size, so the branding
-   * background ends partway down and the rest of the window is empty grey.
-   * Size it here, before the update setup below: that setup reads prefs this
-   * build does not ship and throws, so nothing after it would run. */
-  window.sizeToContent();
-#endif
-
   try {
     var distroId = Services.prefs.getCharPref("distribution.id");
     if (distroId) {
@@ -86,13 +78,24 @@ function init(aEvent)
   document.getElementById("releasenotes").setAttribute("href", releaseNotesURL);
 
 #ifdef MOZ_UPDATER
-  gAppUpdater = new appUpdater();
+  try {
+    gAppUpdater = new appUpdater();
 
-  let channelLabel = document.getElementById("currentChannel");
-  let currentChannelText = document.getElementById("currentChannelText");
-  channelLabel.value = UpdateUtils.UpdateChannel;
-  if (/^release($|\-)/.test(channelLabel.value))
-      currentChannelText.hidden = true;
+    if (gAppUpdater.updatesAvailable) {
+      let channelLabel = document.getElementById("currentChannel");
+      let currentChannelText = document.getElementById("currentChannelText");
+      channelLabel.value = UpdateUtils.UpdateChannel;
+      if (/^release($|\-)/.test(channelLabel.value))
+        currentChannelText.hidden = true;
+    }
+  } catch (e) {
+  }
+#endif
+
+#ifdef XP_MORPHOS
+  // Size after version text and updater visibility settle so hiding the
+  // update deck does not leave an uncovered strip at the bottom.
+  window.sizeToContent();
 #endif
 
 #ifdef XP_MACOSX
