@@ -105,6 +105,7 @@ const MAX_FPS_SINGLE_CORE = 30;
 const EMBED = "https://www.youtube-nocookie.com/embed/";
 const EMBED_PARAMS = "autoplay=1&rel=0&playsinline=1&enablejsapi=0&cc_load_policy=0";
 const LITE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"]);
+const MUSIC_HOST = "music.youtube.com";
 // Reserved TLD (RFC 2606): names the browser, borrows no one's domain.
 const EMBEDDER = "https://powerfox.invalid/";
 
@@ -128,6 +129,22 @@ const LITE_CSS_CHAT = "data:text/css;charset=utf-8," + encodeURIComponent(
   '@-moz-document domain("youtube.com") {' +
   "#cinematics, #cinematic-container { display: none !important; }" +
   "ytd-live-chat-frame, #chat { display: none !important; }" +
+  "}");
+
+// Disable CPU-heavy Polymer ripples, spinners, transitions and full-bleed
+// blurs on YouTube Music without hiding controls, album art or progress bar.
+const YTM_CSS = "data:text/css;charset=utf-8," + encodeURIComponent(
+  '@-moz-document domain("music.youtube.com") {' +
+  "tp-yt-paper-ripple, paper-ripple { display: none !important; }" +
+  "tp-yt-paper-spinner, tp-yt-paper-spinner-lite," +
+  ".ytp-spinner-container, .ytp-spinner-rotator," +
+  ".ytp-spinner-left .ytp-spinner-circle," +
+  ".ytp-spinner-right .ytp-spinner-circle" +
+  " { animation: none !important; }" +
+  "ytmusic-app *, ytmusic-player-bar *, ytmusic-player-page *" +
+  " { transition: none !important; }" +
+  ".background-gradient, ytmusic-fullbleed-thumbnail-renderer, #background-image" +
+  " { backdrop-filter: none !important; filter: none !important; }" +
   "}");
 
 // The embed player animates its control bar, menus and spinner on the main
@@ -319,7 +336,7 @@ function fpsScript(max) {
 // Only strict booleans are interpolated: evaluated via _pageEval in the page's
 // principal (Cu.Sandbox fallback when CSP omits 'unsafe-eval') before inline
 // scripts define ytInitialData or send pings.
-function pageHooksScript(want) {
+function pageHooksScript(want, isMusic) {
   let cfg = {
     comments: !!want.comments,
     related: !!want.related,
@@ -327,6 +344,7 @@ function pageHooksScript(want) {
     hover: !!want.hover,
     liveChat: !!want.liveChat,
     blockPings: !!want.blockPings,
+    isMusic: !!isMusic,
   };
   return `(function () {
   "use strict";
@@ -342,7 +360,127 @@ function pageHooksScript(want) {
   }
 
   function isInnertube(r) {
-    return !!(r && typeof r === "object" && (r.responseContext || r.playerResponse));
+    return !!(r && typeof r === "object" &&
+      (r.responseContext || r.playerResponse || (cfg.isMusic && r.streamingData)));
+  }
+
+  function filterVideoFormats(list, maxHeight) {
+    var kept = [];
+    var hasLowVideo = false;
+    var minVideo = null;
+    var minH = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      var mime = (f && typeof f.mimeType === "string") ? f.mimeType : "";
+      if (mime.indexOf("video/") !== 0) {
+        kept.push(f);
+        continue;
+      }
+      var h = (typeof f.height === "number" && f.height > 0) ? f.height : Infinity;
+      if (h <= maxHeight) {
+        hasLowVideo = true;
+        kept.push(f);
+      }
+      if (minVideo === null || h < minH) {
+        minH = h;
+        minVideo = f;
+      }
+    }
+    if (!hasLowVideo && minVideo) {
+      kept.push(minVideo);
+    }
+    return kept;
+  }
+
+  function pruneStreamingData(sd) {
+    if (!sd || typeof sd !== "object") {
+      return;
+    }
+    var hasAdaptive = Array.isArray(sd.adaptiveFormats) && sd.adaptiveFormats.length > 0;
+    if (hasAdaptive) {
+      try {
+        sd.adaptiveFormats = filterVideoFormats(sd.adaptiveFormats, 240);
+      } catch (e) {}
+      if (Array.isArray(sd.formats) && sd.formats.length > 0) {
+        try {
+          sd.formats = filterVideoFormats(sd.formats, 360);
+        } catch (e) {}
+      }
+    }
+  }
+
+  // Shallow YouTube Music pruner: avoids deep-walking 460+ KB YTM JSON for
+  // desktop ytd-* keys while trimming ads, home carousels and high-res video.
+  function pruneMusic(res) {
+    if (!res || typeof res !== "object") {
+      return res;
+    }
+    if (pruned) {
+      if (pruned.has(res)) {
+        return res;
+      }
+      pruned.add(res);
+    }
+    safeDel(res, "adPlacements");
+    safeDel(res, "playerAds");
+    safeDel(res, "adSlots");
+    safeDel(res, "pageVisualEffects");
+
+    try {
+      var scbrr = res.contents && res.contents.singleColumnBrowseResultsRenderer;
+      var tabs = scbrr && scbrr.tabs;
+      var slr = Array.isArray(tabs) && tabs[0] && tabs[0].tabRenderer &&
+        tabs[0].tabRenderer.content && tabs[0].tabRenderer.content.sectionListRenderer;
+      if (slr && Array.isArray(slr.contents) && slr.contents.length > 0) {
+        var hasCarousel = false;
+        var hasTracklist = false;
+        for (var i = 0; i < slr.contents.length; i++) {
+          var s = slr.contents[i];
+          if (!s || typeof s !== "object") {
+            continue;
+          }
+          if (s.musicCarouselShelfRenderer || s.musicImmersiveCarouselShelfRenderer) {
+            hasCarousel = true;
+          }
+          if (s.musicShelfRenderer || s.musicPlaylistShelfRenderer) {
+            hasTracklist = true;
+          }
+        }
+        // Only trim home carousel feeds; leave albums, playlists, artists and
+        // search/watchNext queues untouched.
+        if (hasCarousel && !hasTracklist) {
+          safeDel(res, "background");
+          if (slr.contents.length > 3) {
+            try { slr.contents.length = 3; } catch (e) {}
+          }
+          for (var j = 0; j < slr.contents.length; j++) {
+            var shelf = slr.contents[j];
+            var cs = shelf && (shelf.musicCarouselShelfRenderer ||
+              shelf.musicImmersiveCarouselShelfRenderer);
+            if (cs && Array.isArray(cs.contents) && cs.contents.length > 8) {
+              try { cs.contents.length = 8; } catch (e) {}
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    try {
+      if (res.streamingData) {
+        pruneStreamingData(res.streamingData);
+      }
+      if (res.playerResponse && typeof res.playerResponse === "object") {
+        safeDel(res.playerResponse, "adPlacements");
+        safeDel(res.playerResponse, "playerAds");
+        safeDel(res.playerResponse, "adSlots");
+        safeDel(res.playerResponse, "pageVisualEffects");
+        if (res.playerResponse.streamingData) {
+          pruneStreamingData(res.playerResponse.streamingData);
+        }
+      }
+    } catch (e) {}
+
+    return res;
   }
 
   function isCommentsPanel(ep) {
@@ -450,6 +588,9 @@ function pageHooksScript(want) {
   // Single-pass iterative walk; WeakSet prevents re-walking shared objects or
   // double-assigned ytInitialData (m.youtube.com).
   function prune(root) {
+    if (cfg.isMusic) {
+      return pruneMusic(root);
+    }
     if (!root || typeof root !== "object") {
       return root;
     }
@@ -824,9 +965,10 @@ const LEVEL_HEIGHTS = new Map([["highres", 4320], ["hd2160", 2160],
 // is the height the yt-player-quality record holds.  "auto" picks per document
 // (see _qualityFor); anything else - "best", a typo - means no cap.
 const QUALITIES = new Map([["hd720", 720], ["large", 480], ["medium", 360],
-  ["small", 240]]);
+  ["small", 240], ["tiny", 144]]);
 const QUALITY_AUTO = "auto";
 const QUALITY_SINGLE_CORE = "large";
+const QUALITY_MUSIC = "tiny";
 // The player only trusts a yt-player-quality record created within the last
 // 30 days (FH() in the player); it writes its own with this lifetime.
 const QUALITY_LIFETIME_MS = 31104000 * 1000;
@@ -915,6 +1057,7 @@ function PowerFoxYouTubeService() {
   this._embedSheet = null;
   this._liteSheet = null;
   this._liteSheetChat = null;
+  this._ytmSheet = null;
   this._docs = new WeakMap();
   this._plans = new WeakMap();
   // doc -> { roots: Set of elements added since the last flush, scheduled }
@@ -1030,6 +1173,11 @@ PowerFoxYouTubeService.prototype = {
       this._liteSheet = null;
       this._liteSheetChat = null;
     }
+    if (this._ytmSheet) {
+      Cc[STYLESHEET_SERVICE].getService(Ci.nsIStyleSheetService)
+        .unregisterSheet(this._ytmSheet, Ci.nsIStyleSheetService.USER_SHEET);
+      this._ytmSheet = null;
+    }
     for (let topic of ["quit-application", "document-element-inserted",
         "http-on-modify-request"]) {
       try {
@@ -1069,19 +1217,23 @@ PowerFoxYouTubeService.prototype = {
 
   _syncLiteSheet: function () {
     let wantChat = !!this._want.liveChat;
-    if (this._liteSheet && this._liteSheetChat === wantChat) {
-      return;
-    }
     try {
       let sss = Cc[STYLESHEET_SERVICE].getService(Ci.nsIStyleSheetService);
-      if (this._liteSheet) {
-        sss.unregisterSheet(this._liteSheet, Ci.nsIStyleSheetService.USER_SHEET);
-        this._liteSheet = null;
+      if (!this._liteSheet || this._liteSheetChat !== wantChat) {
+        if (this._liteSheet) {
+          sss.unregisterSheet(this._liteSheet, Ci.nsIStyleSheetService.USER_SHEET);
+          this._liteSheet = null;
+        }
+        let uri = Services.io.newURI(wantChat ? LITE_CSS_CHAT : LITE_CSS_BASE, null, null);
+        sss.loadAndRegisterSheet(uri, Ci.nsIStyleSheetService.USER_SHEET);
+        this._liteSheet = uri;
+        this._liteSheetChat = wantChat;
       }
-      let uri = Services.io.newURI(wantChat ? LITE_CSS_CHAT : LITE_CSS_BASE, null, null);
-      sss.loadAndRegisterSheet(uri, Ci.nsIStyleSheetService.USER_SHEET);
-      this._liteSheet = uri;
-      this._liteSheetChat = wantChat;
+      if (!this._ytmSheet) {
+        let ytmUri = Services.io.newURI(YTM_CSS, null, null);
+        sss.loadAndRegisterSheet(ytmUri, Ci.nsIStyleSheetService.USER_SHEET);
+        this._ytmSheet = ytmUri;
+      }
     } catch (e) {}
   },
 
@@ -1199,12 +1351,15 @@ PowerFoxYouTubeService.prototype = {
         host !== "www.youtube-nocookie.com") {
       return;
     }
+    const isMusic = host === MUSIC_HOST;
     this._capFps(doc);
-    this._installPageHooks(doc);
+    this._installPageHooks(doc, isMusic);
     this._setPrefCookie(doc);
     this._setConsentCookie();
-    this._hookWatchClicks(doc);
-    this._sync(doc);
+    if (!isMusic) {
+      this._hookWatchClicks(doc);
+      this._sync(doc);
+    }
     this._applyQuality(doc);
     this._applyStats(doc);
     if (this._want.lite && host === "www.youtube-nocookie.com") {
@@ -1285,13 +1440,13 @@ PowerFoxYouTubeService.prototype = {
 
   // Pre-render JSON pruning and telemetry 204 hooks, installed once per
   // document at document-element-inserted before inline scripts execute.
-  _installPageHooks: function (doc) {
+  _installPageHooks: function (doc, isMusic) {
     if (this._pageHookDocs.has(doc)) {
       return;
     }
     let want = this._want;
     let any = want.comments || want.related || want.shorts || want.hover ||
-      want.liveChat || want.blockPings;
+      want.liveChat || want.blockPings || !!isMusic;
     if (!this._ready && !any) {
       return;
     }
@@ -1300,7 +1455,7 @@ PowerFoxYouTubeService.prototype = {
       return;
     }
     this._pageHookDocs.add(doc);
-    this._pageEval(win, pageHooksScript(want));
+    this._pageEval(win, pageHooksScript(want, !!isMusic));
   },
 
   // Undo _installIdle for one document: the listeners, the timer, the class.
@@ -1409,7 +1564,9 @@ PowerFoxYouTubeService.prototype = {
             host !== "www.youtube-nocookie.com") {
           continue;
         }
-        this._sync(doc);
+        if (host !== MUSIC_HOST) {
+          this._sync(doc);
+        }
         this._applyQuality(doc);
         this._applyStats(doc);
       }
@@ -1753,16 +1910,35 @@ PowerFoxYouTubeService.prototype = {
         self._applyQuality(doc);
       }, false);
     }
-    if (this._isWatchPage(doc)) {
+    if (this._isWatchPage(doc) || this._isMusicDoc(doc)) {
       this._askPlayer(doc, target);
     }
   },
 
-  // The ceiling for this document, or null.  "auto" asks the page's navigator:
-  // one core gets QUALITY_SINGLE_CORE, more cores (or no answer) get no cap.
+  _isMusicDoc: function (doc) {
+    try {
+      if (doc.documentURIObject && doc.documentURIObject.host === MUSIC_HOST) {
+        return true;
+      }
+    } catch (e) {}
+    try {
+      if (doc.defaultView && doc.defaultView.location &&
+          doc.defaultView.location.hostname === MUSIC_HOST) {
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  },
+
+  // The ceiling for this document, or null.  "auto" caps music.youtube.com at
+  // 144p ("tiny") everywhere; elsewhere one core gets QUALITY_SINGLE_CORE,
+  // more cores (or no answer) get no cap.
   _qualityFor: function (doc) {
     if (this._want.quality !== QUALITY_AUTO) {
       return this._want.quality;
+    }
+    if (this._isMusicDoc(doc)) {
+      return QUALITY_MUSIC;
     }
     let cores;
     try {

@@ -66,6 +66,13 @@ function cssOf(entry) {
   assert.match(liteSheet, /#cinematics, #cinematic-container \{ display: none !important; \}/);
   assert.match(liteSheet, /ytd-live-chat-frame, #chat \{ display: none !important; \}/);
 
+  const ytmSheet = env.registered.map(cssOf).find(c => c.includes('domain("music.youtube.com")'));
+  assert.ok(ytmSheet, "YouTube Music stylesheet registered");
+  assert.match(ytmSheet, /tp-yt-paper-ripple, paper-ripple \{ display: none !important; \}/);
+  assert.match(ytmSheet, /tp-yt-paper-spinner, tp-yt-paper-spinner-lite.*animation: none !important;/);
+  assert.match(ytmSheet, /ytmusic-app \*, ytmusic-player-bar \*, ytmusic-player-page \* \{ transition: none !important; \}/);
+  assert.match(ytmSheet, /\.background-gradient, ytmusic-fullbleed-thumbnail-renderer, #background-image \{ backdrop-filter: none !important; filter: none !important; \}/);
+
   // Toggling skipLiveChat off swaps to the cinematics-only stylesheet.
   env.prefs.set("bluefox.youtube.skipLiveChat", false);
   env.service.observe(null, "nsPref:changed", "bluefox.youtube.skipLiveChat");
@@ -75,17 +82,18 @@ function cssOf(entry) {
   assert.match(swapped, /#cinematics, #cinematic-container \{ display: none !important; \}/);
   assert.doesNotMatch(swapped, /ytd-live-chat-frame/);
 
-  // Shutdown unregisters all active sheets.
+  // Shutdown unregisters all active sheets including YTM_CSS.
   env.service._shutdown();
   assert.equal(env.unregistered.length, env.registered.length);
   assert.equal(env.service._liteSheet, null);
+  assert.equal(env.service._ytmSheet, null);
 }
 
 // --- Helper: page compartment with fetch, Response, sendBeacon, XMLHttpRequest ---
-function makePage(want) {
+function makePage(want, isMusic) {
   const { context } = load();
   const pageHooksScript = vm.runInContext("pageHooksScript", context);
-  const script = pageHooksScript(want);
+  const script = pageHooksScript(want, !!isMusic);
 
   const calls = { fetch: [], beacon: [], xhrOpen: [], xhrSend: [], xhrHeader: [] };
   const timers = [];
@@ -295,7 +303,7 @@ function sampleInnertube() {
   const p = makePage(allOn);
 
   // Only booleans interpolated into the chrome-evaluated script.
-  assert.match(p.script, /var cfg = \{"comments":true,"related":true,"shorts":true,"hover":true,"liveChat":true,"blockPings":true\};/);
+  assert.match(p.script, /var cfg = \{"comments":true,"related":true,"shorts":true,"hover":true,"liveChat":true,"blockPings":true,"isMusic":false\};/);
 
   // 1. Direct assignment to ytInitialData (via var declaration, as YouTube does).
   p.sandbox._sample = sampleInnertube();
@@ -577,10 +585,260 @@ function sampleInnertube() {
   assert.equal(rOff.status, 200, "blockPings=false does not intercept fetch");
   assert.equal(pOff.sandbox.navigator.sendBeacon("https://www.youtube.com/generate_204", ""), false);
 
-  console.log("YouTube lite: pref defaults, Ambient/Live Chat CSS lifecycle, " +
+  // --- YouTube Music (music.youtube.com) targeted optimizations ---
+  // 1. _onDocument skips _sync and _hookWatchClicks on music.youtube.com.
+  {
+    const { service: sM } = load();
+    const calls = [];
+    for (const m of ["_capFps", "_installPageHooks", "_setPrefCookie",
+      "_setConsentCookie", "_hookWatchClicks", "_sync", "_applyQuality", "_applyStats"]) {
+      sM[m] = (...args) => calls.push([m, args[1]]);
+    }
+    const ytmDoc = {
+      defaultView: { location: { hostname: "music.youtube.com", pathname: "/" } },
+      documentURIObject: { host: "music.youtube.com", schemeIs: s => s === "https" },
+    };
+    sM._onDocument(ytmDoc);
+    assert.deepEqual(calls.map(c => c[0]), [
+      "_capFps", "_installPageHooks", "_setPrefCookie",
+      "_setConsentCookie", "_applyQuality", "_applyStats",
+    ], "music.youtube.com skips _hookWatchClicks and _sync");
+    assert.equal(calls.find(c => c[0] === "_installPageHooks")[1], true);
+
+    calls.length = 0;
+    const ytDoc = {
+      defaultView: { location: { hostname: "www.youtube.com", pathname: "/" } },
+      documentURIObject: { host: "www.youtube.com", schemeIs: s => s === "https" },
+    };
+    sM._onDocument(ytDoc);
+    assert.ok(calls.some(c => c[0] === "_sync"), "www.youtube.com runs _sync");
+    assert.ok(calls.some(c => c[0] === "_hookWatchClicks"), "www.youtube.com runs _hookWatchClicks");
+    assert.equal(calls.find(c => c[0] === "_installPageHooks")[1], false);
+  }
+
+  // 2. _qualityFor & _applyQuality: "tiny" (144p) on music.youtube.com under "auto",
+  //    even on multi-core; explicit pref overrides; regular YouTube unchanged.
+  {
+    const { service: sQ } = load();
+    const stored = new Map();
+    const asked = [];
+    const ytmDoc = {
+      documentURIObject: { host: "music.youtube.com" },
+      defaultView: {
+        location: { hostname: "music.youtube.com", pathname: "/" },
+        navigator: { hardwareConcurrency: 4 },
+        localStorage: { setItem: (k, v) => stored.set(k, v) },
+      },
+      addEventListener: noop,
+      getElementById: id => id === "movie_player" ? {
+        wrappedJSObject: { setPlaybackQualityRange: (a, b) => asked.push([a, b]) },
+      } : null,
+    };
+    assert.equal(sQ._qualityFor(ytmDoc), "tiny", "YTM defaults to tiny even on 4 cores");
+    sQ._applyQuality(ytmDoc);
+    const rec = JSON.parse(stored.get("yt-player-quality"));
+    assert.equal(JSON.parse(rec.data).quality, 144);
+    assert.deepEqual(asked, [["tiny", "tiny"]]);
+
+    const ytMultiDoc = {
+      documentURIObject: { host: "www.youtube.com" },
+      defaultView: {
+        location: { hostname: "www.youtube.com", pathname: "/watch" },
+        navigator: { hardwareConcurrency: 4 },
+      },
+    };
+    assert.equal(sQ._qualityFor(ytMultiDoc), null, "regular YT multi-core still uncapped");
+
+    // Explicit pref overrides "tiny" on music.youtube.com.
+    const { service: sMed } = load([["bluefox.youtube.maxQuality", "medium"]]);
+    assert.equal(sMed._qualityFor(ytmDoc), "medium");
+    const { service: sBest } = load([["bluefox.youtube.maxQuality", "best"]]);
+    assert.equal(sBest._qualityFor(ytmDoc), null);
+  }
+
+  // 3. YTM pageHooksScript: shallow pruneMusic + blockPings.
+  {
+    const pm = makePage(allOn, true);
+    assert.match(pm.script, /"isMusic":true/);
+
+    // Home browse: strips ads/visuals/background, caps 5 shelves -> 3, 12 items -> 8,
+    // and does NOT deep-walk nested desktop keys like richThumbnail/conversationBar.
+    const mkItems = n => Array.from({ length: n }, (_, i) => ({
+      musicTwoRowItemRenderer: { id: i, richThumbnail: { keep: true } },
+    }));
+    const homeBrowse = {
+      responseContext: {},
+      adPlacements: [{}],
+      playerAds: [{}],
+      adSlots: [{}],
+      pageVisualEffects: { glow: 1 },
+      background: { musicThumbnailRenderer: { huge: true } },
+      contents: {
+        singleColumnBrowseResultsRenderer: {
+          tabs: [{
+            tabRenderer: {
+              content: {
+                sectionListRenderer: {
+                  contents: [
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                    { musicImmersiveCarouselShelfRenderer: { contents: mkItems(10) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(5) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                  ],
+                },
+              },
+            },
+          }],
+        },
+      },
+    };
+    const parsedHome = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(homeBrowse)) + ")", pm.ctx);
+    assert.equal("adPlacements" in parsedHome, false);
+    assert.equal("playerAds" in parsedHome, false);
+    assert.equal("adSlots" in parsedHome, false);
+    assert.equal("pageVisualEffects" in parsedHome, false);
+    assert.equal("background" in parsedHome, false, "home blurred background deleted");
+    const shelves = parsedHome.contents.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents;
+    assert.equal(shelves.length, 3, "home browse capped to 3 shelves");
+    assert.equal(shelves[0].musicCarouselShelfRenderer.contents.length, 8, "shelf 0 capped to 8 items");
+    assert.equal(shelves[1].musicImmersiveCarouselShelfRenderer.contents.length, 8, "immersive shelf capped to 8 items");
+    assert.equal(shelves[2].musicCarouselShelfRenderer.contents.length, 5, "short shelf preserved");
+    assert.equal(shelves[0].musicCarouselShelfRenderer.contents[0].musicTwoRowItemRenderer.richThumbnail.keep, true,
+      "shallow pruneMusic did not deep-walk desktop keys");
+
+    // Search, watchNext, playlist, and artist pages are NOT trimmed.
+    const searchRes = {
+      responseContext: {},
+      contents: {
+        tabbedSearchResultsRenderer: {
+          tabs: [{ tabRenderer: { content: { sectionListRenderer: { contents: Array(6).fill({ musicShelfRenderer: { contents: mkItems(15) } }) } } } }],
+        },
+      },
+    };
+    const parsedSearch = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(searchRes)) + ")", pm.ctx);
+    assert.equal(parsedSearch.contents.tabbedSearchResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents.length, 6);
+
+    const watchNext = {
+      responseContext: {},
+      contents: {
+        singleColumnMusicWatchNextResultsRenderer: {
+          tabbedRenderer: { watchNextTabbedResultsRenderer: { tabs: [{ tabRenderer: { content: { musicQueueRenderer: { contents: mkItems(25) } } } }] } },
+        },
+      },
+    };
+    const parsedQueue = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(watchNext)) + ")", pm.ctx);
+    assert.equal(parsedQueue.contents.singleColumnMusicWatchNextResultsRenderer.tabbedRenderer.watchNextTabbedResultsRenderer.tabs[0].tabRenderer.content.musicQueueRenderer.contents.length, 25);
+
+    const artistBrowse = {
+      responseContext: {},
+      background: { musicThumbnailRenderer: { artist: true } },
+      contents: {
+        singleColumnBrowseResultsRenderer: {
+          tabs: [{
+            tabRenderer: {
+              content: {
+                sectionListRenderer: {
+                  contents: [
+                    { musicShelfRenderer: { contents: mkItems(10) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                    { musicCarouselShelfRenderer: { contents: mkItems(12) } },
+                  ],
+                },
+              },
+            },
+          }],
+        },
+      },
+    };
+    const parsedArtist = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(artistBrowse)) + ")", pm.ctx);
+    const artistShelves = parsedArtist.contents.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents;
+    assert.equal(artistShelves.length, 4, "artist page shelves untouched");
+    assert.equal(artistShelves[1].musicCarouselShelfRenderer.contents.length, 12, "artist carousel items untouched");
+    assert.ok(parsedArtist.background, "artist background preserved");
+
+    // Player response: keeps ALL audio formats, caps video adaptiveFormats <=240p
+    // and muxed formats <=360p when adaptiveFormats present.
+    const playerResp = {
+      responseContext: {},
+      adPlacements: [{}],
+      streamingData: {
+        formats: [
+          { itag: 18, mimeType: 'video/mp4; codecs="avc1"', height: 360 },
+          { itag: 22, mimeType: 'video/mp4; codecs="avc1"', height: 720 },
+        ],
+        adaptiveFormats: [
+          { itag: 251, mimeType: 'audio/webm; codecs="opus"', bitrate: 160000 },
+          { itag: 140, mimeType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 128000 },
+          { itag: 160, mimeType: 'video/mp4; codecs="avc1"', height: 144 },
+          { itag: 133, mimeType: 'video/mp4; codecs="avc1"', height: 240 },
+          { itag: 134, mimeType: 'video/mp4; codecs="avc1"', height: 360 },
+          { itag: 136, mimeType: 'video/mp4; codecs="avc1"', height: 720 },
+          { itag: 137, mimeType: 'video/mp4; codecs="avc1"', height: 1080 },
+        ],
+      },
+    };
+    const parsedPlayer = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(playerResp)) + ")", pm.ctx);
+    assert.equal("adPlacements" in parsedPlayer, false);
+    assert.deepEqual(Array.from(parsedPlayer.streamingData.adaptiveFormats, f => f.itag), [251, 140, 160, 133],
+      "all audio kept + video capped at <=240p");
+    assert.deepEqual(Array.from(parsedPlayer.streamingData.formats, f => f.itag), [18],
+      "muxed formats capped at <=360p when adaptiveFormats exist");
+
+    // Fallback when ALL video adaptiveFormats are >240p: keep single lowest video + all audio.
+    const highOnly = {
+      responseContext: {},
+      playerResponse: {
+        adSlots: [{}],
+        streamingData: {
+          formats: [
+            { itag: 22, mimeType: 'video/mp4', height: 720 },
+            { itag: 59, mimeType: 'video/mp4', height: 480 },
+          ],
+          adaptiveFormats: [
+            { itag: 251, mimeType: 'audio/webm', bitrate: 160000 },
+            { itag: 136, mimeType: 'video/mp4', height: 720 },
+            { itag: 134, mimeType: 'video/mp4', height: 360 },
+            { itag: 137, mimeType: 'video/mp4', height: 1080 },
+          ],
+        },
+      },
+    };
+    const parsedHigh = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(highOnly)) + ")", pm.ctx);
+    assert.equal("adSlots" in parsedHigh.playerResponse, false);
+    assert.deepEqual(Array.from(parsedHigh.playerResponse.streamingData.adaptiveFormats, f => f.itag), [251, 134],
+      "single lowest-height video (360p) kept as fallback alongside all audio");
+    assert.deepEqual(Array.from(parsedHigh.playerResponse.streamingData.formats, f => f.itag), [59],
+      "single lowest muxed format (480p) kept when all >360p");
+
+    // Muxed-only fallback (no adaptiveFormats): leave formats intact.
+    const muxedOnly = {
+      responseContext: {},
+      streamingData: {
+        formats: [
+          { itag: 18, mimeType: 'video/mp4', height: 360 },
+          { itag: 22, mimeType: 'video/mp4', height: 720 },
+        ],
+      },
+    };
+    const parsedMuxed = vm.runInContext("JSON.parse(" + JSON.stringify(JSON.stringify(muxedOnly)) + ")", pm.ctx);
+    assert.deepEqual(Array.from(parsedMuxed.streamingData.formats, f => f.itag), [18, 22],
+      "muxed formats left intact when no adaptiveFormats exist");
+
+    // blockPings still active on music.youtube.com.
+    const ytmPing = await pm.sandbox.fetch("https://music.youtube.com/youtubei/v1/log_event?alt=json");
+    assert.equal(ytmPing.status, 204);
+    assert.equal(pm.sandbox.navigator.sendBeacon("https://music.youtube.com/api/stats/qoe?fmt=251", ""), true);
+    const ytmWatchtime = await pm.sandbox.fetch("https://music.youtube.com/api/stats/watchtime?docid=abc");
+    assert.equal(ytmWatchtime.status, 200);
+  }
+
+  console.log("YouTube lite: pref defaults, Ambient/Live Chat + YTM CSS lifecycle, " +
     "pre-render Innertube pruning, frozen/throwing safety, WeakSet dedup, " +
-    "non-YouTube JSON guard, CSP Sandbox fallback, and synthetic-204 " +
-    "(Gecko 57 Response(undefined,204) + XHR reuse/re-entrancy) checks passed");
+    "non-YouTube JSON guard, CSP Sandbox fallback, synthetic-204 " +
+    "(Gecko 57 Response(undefined,204) + XHR reuse/re-entrancy), and " +
+    "YouTube Music optimizations passed");
 })().catch(err => {
   console.error(err);
   process.exit(1);
