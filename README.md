@@ -1,7 +1,7 @@
 # BlueFox for MorphOS
 
 BlueFox is a native PowerPC web browser for MorphOS, derived from PowerFox
-Classic, Basilisk, and the UXP engine. Version 57.3 targets both **G4/AltiVec**
+Classic, Basilisk, and the UXP engine. Version 57.4 targets both **G4/AltiVec**
 and **X5000/e5500** MorphOS systems. The `platform` submodule contains the
 engine port.
 
@@ -10,7 +10,13 @@ Website: [bluefox.morphos.me](https://bluefox.morphos.me)
 Clone with `--recurse-submodules` (or run `git submodule update --init --recursive`
 in an existing checkout).
 
-## MorphOS Highlights (57.3)
+## MorphOS Highlights (57.4)
+
+- **Web compatibility (57.4)**: ES2025 `Set` methods (`union`, `intersection`,
+  `difference`, `symmetricDifference`, `isSubsetOf`, `isSupersetOf`,
+  `isDisjointFrom`), `Intl.NumberFormat` `style: "unit"` (ICU 78),
+  `Element.checkVisibility()`, `<script type="importmap">`, `<img loading="lazy">`,
+  plus `structuredClone()` and CSS `sv*`/`lv*`/`dv*` viewport units.
 
 - **Engine & media**: PowerPC Baseline/Ion JIT, Skia rendering with TinyGL GPU
   acceleration, FFmpeg/AHI audio & video playback, YouTube playback with built-in
