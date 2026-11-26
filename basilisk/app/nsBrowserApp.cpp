@@ -61,6 +61,7 @@ extern "C" void MorphOSSuppressDosRequesters(void);
 #if defined(XP_MORPHOS)
 #include <proto/exec.h>
 #include <proto/dos.h>
+#include <devices/timer.h>
 #include <workbench/startup.h>
 #include "../../platform/widget/morphos/MorphOSRemote.h"
 #endif
@@ -596,11 +597,33 @@ MorphOSTryForwardToRunningInstance(int aArgc, char* aArgv[])
     }
   }
 
-  // Allocate reply port outside Forbid(); AllocSignal/AllocMem can break it.
+  // Allocate reply port and timeout timer outside Forbid(); AllocSignal /
+  // OpenDevice can break it.
   struct MsgPort* replyPort = CreateMsgPort();
   if (!replyPort) {
     return false;
   }
+
+  struct MsgPort* timerPort = CreateMsgPort();
+  struct timerequest* timerReq = timerPort
+    ? static_cast<struct timerequest*>(
+        CreateIORequest(timerPort, sizeof(struct timerequest)))
+    : nullptr;
+  if (!timerReq ||
+      OpenDevice(reinterpret_cast<CONST_STRPTR>(TIMERNAME), UNIT_MICROHZ,
+                 &timerReq->tr_node, 0) != 0) {
+    if (timerReq) {
+      DeleteIORequest(timerReq);
+    }
+    if (timerPort) {
+      DeleteMsgPort(timerPort);
+    }
+    DeleteMsgPort(replyPort);
+    return false;
+  }
+
+  const ULONG replySig = 1UL << replyPort->mp_SigBit;
+  const ULONG timerSig = 1UL << timerPort->mp_SigBit;
 
   uint32_t baseFlags = 0;
   const char* urls[32];
@@ -646,6 +669,8 @@ MorphOSTryForwardToRunningInstance(int aArgc, char* aArgv[])
       MorphOSNormalizeURLArg(aURL, rmsg.url, sizeof(rmsg.url));
     }
 
+    SetSignal(0, replySig | timerSig);
+
     Forbid();
     struct MsgPort* remotePort =
       FindPort(reinterpret_cast<CONST_STRPTR>(MORPHOS_REMOTE_PORT_NAME));
@@ -655,6 +680,52 @@ MorphOSTryForwardToRunningInstance(int aArgc, char* aArgv[])
     }
     PutMsg(remotePort, &rmsg.msg);
     Permit();
+
+    // Guard against an orphaned BLUEFOX.REMOTE port left behind by a crashed
+    // instance; WaitPort() would otherwise block forever.
+    timerReq->tr_node.io_Command = TR_ADDREQUEST;
+    timerReq->tr_time.tv_secs = 3;
+    timerReq->tr_time.tv_micro = 0;
+    SendIO(&timerReq->tr_node);
+
+    Wait(replySig | timerSig);
+
+    bool gotReply = false;
+    bool dequeued = false;
+    Forbid();
+    if (GetMsg(replyPort)) {
+      gotReply = true;
+    } else {
+      struct MsgPort* currentPort =
+        FindPort(reinterpret_cast<CONST_STRPTR>(MORPHOS_REMOTE_PORT_NAME));
+      if (currentPort) {
+        for (struct Node* n = currentPort->mp_MsgList.lh_Head;
+             n && n->ln_Succ;
+             n = n->ln_Succ) {
+          if (n == &rmsg.msg.mn_Node) {
+            Remove(n);
+            dequeued = true;
+            break;
+          }
+        }
+      }
+    }
+    Permit();
+
+    if (!CheckIO(&timerReq->tr_node)) {
+      AbortIO(&timerReq->tr_node);
+    }
+    WaitIO(&timerReq->tr_node);
+
+    if (gotReply) {
+      return rmsg.accepted != 0;
+    }
+    if (dequeued) {
+      return false;
+    }
+
+    // Message was already dequeued by the peer; wait for its reply so rmsg
+    // stays valid on the stack until ReplyMsg() completes.
     WaitPort(replyPort);
     GetMsg(replyPort);
     return rmsg.accepted != 0;
@@ -675,6 +746,9 @@ MorphOSTryForwardToRunningInstance(int aArgc, char* aArgv[])
     }
   }
 
+  CloseDevice(&timerReq->tr_node);
+  DeleteIORequest(timerReq);
+  DeleteMsgPort(timerPort);
   DeleteMsgPort(replyPort);
   return forwarded;
 }
