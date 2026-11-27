@@ -27,7 +27,25 @@
     <DT><H3>WebGL examples</H3>
     <DD>Experimental. These pages draw only when morphos.webgl.enabled is true in about:config (on by default); with it off they only report that WebGL is not available.
     <DL><p>
+        <DT><A HREF="https://webglsamples.org/aquarium/aquarium.html" LAST_CHARSET="UTF-8">WebGL Aquarium (500 fish)</A>
+        <DT><A HREF="https://webglsamples.org/fishtank/fishtank.html" LAST_CHARSET="UTF-8">WebGL FishTank</A>
+        <DT><A HREF="https://webglsamples.org/field/field.html" LAST_CHARSET="UTF-8">WebGL Field</A>
+        <DT><A HREF="https://webglsamples.org/electricflower/electricflower.html" LAST_CHARSET="UTF-8">WebGL ElectricFlower</A>
+        <DT><A HREF="https://webglsamples.org/dynamic-cubemap/dynamic-cubemap.html" LAST_CHARSET="UTF-8">WebGL Dynamic Cubemap</A>
+        <DT><A HREF="https://mdn.github.io/dom-examples/webgl-examples/tutorial/sample5/" LAST_CHARSET="UTF-8">MDN WebGL Sample 5 (3D Cube)</A>
+        <DT><A HREF="https://mdn.github.io/dom-examples/webgl-examples/tutorial/sample6/" LAST_CHARSET="UTF-8">MDN WebGL Sample 6 (Textured Cube)</A>
         <DT><A HREF="https://jsfiddle.net/jbrosi/dRCy8/" LAST_CHARSET="UTF-8">Rotating sphere (three.js, jsfiddle)</A>
         <DD>Third-party demo page. Needs morphos.webgl.enabled.
+    </DL><p>
+    <DT><H3>BlueFox test sites</H3>
+    <DL><p>
+        <DT><A HREF="https://www.morphos-team.net/" LAST_CHARSET="UTF-8">MorphOS Team</A>
+        <DT><A HREF="https://morph.zone/" LAST_CHARSET="UTF-8">MorphZone</A>
+        <DT><A HREF="https://en.wikipedia.org/wiki/MorphOS" LAST_CHARSET="UTF-8">Wikipedia - MorphOS</A>
+        <DT><A HREF="https://news.ycombinator.com/" LAST_CHARSET="UTF-8">Hacker News</A>
+        <DT><A HREF="https://github.com/mozilla/gecko-dev" LAST_CHARSET="UTF-8">GitHub (gecko-dev)</A>
+        <DT><A HREF="https://www.youtube.com/" LAST_CHARSET="UTF-8">YouTube</A>
+        <DT><A HREF="https://music.youtube.com/" LAST_CHARSET="UTF-8">YouTube Music</A>
+        <DT><A HREF="https://www.stef.be/bassoontracker/" LAST_CHARSET="UTF-8">BassoonTracker (Web Audio)</A>
     </DL><p>
 </DL>

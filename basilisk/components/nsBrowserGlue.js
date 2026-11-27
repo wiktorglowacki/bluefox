@@ -1466,13 +1466,21 @@ BrowserGlue.prototype = {
                                      false);
       }
 
-      // BlueFox 56: a profile made by an earlier version gets the default
-      // bookmarks' "WebGL examples" folder once (_migrateUI, version 46).
-      // The pref goes first, so a failed insert is not tried again.
-      if (Services.prefs.getBoolPref("browser.bookmarks.addWebGLExamples", false)) {
+      // BlueFox 56/57: a profile made by an earlier version gets the default
+      // bookmarks' "WebGL examples" and "BlueFox test sites" folders once
+      // (_migrateUI, versions 46-47). Prefs clear first so failed inserts do
+      // not retry on every start.
+      let addWebGL = Services.prefs.getBoolPref("browser.bookmarks.addWebGLExamples", false);
+      let addTestSites = Services.prefs.getBoolPref("browser.bookmarks.addTestSites", false);
+      if (addWebGL) {
         Services.prefs.clearUserPref("browser.bookmarks.addWebGLExamples");
+      }
+      if (addTestSites) {
+        Services.prefs.clearUserPref("browser.bookmarks.addTestSites");
+      }
+      if (addWebGL || addTestSites) {
         try {
-          yield this._addWebGLExamplesFolder();
+          yield this._addTestSitesBookmarks();
         } catch (ex) {
           Cu.reportError(ex);
         }
@@ -1516,39 +1524,103 @@ BrowserGlue.prototype = {
   },
 
   /**
-   * Adds the "WebGL examples" folder of bookmarks.html.in (same titles,
-   * descriptions and entries; keep the two in step) to the bookmarks menu,
-   * unless a folder of that title exists anywhere, for instance because the
-   * default bookmarks were just imported.
+   * Adds the "WebGL examples" and "BlueFox test sites" folders of
+   * bookmarks.html.in (keep the two in step) to the bookmarks menu,
+   * inserting only entries whose URLs are not already present in each folder.
    */
-  _addWebGLExamplesFolder: Task.async(function* () {
-    const TITLE = "WebGL examples";
+  _addTestSitesBookmarks: Task.async(function* () {
     const DESCRIPTION_ANNO = "bookmarkProperties/description";
-    let hasFolder = node =>
-      (node.type == PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER && node.title == TITLE) ||
-      (node.children || []).some(hasFolder);
-    if (hasFolder(yield PlacesUtils.promiseBookmarksTree())) {
-      return;
-    }
+    const FOLDERS = [
+      {
+        title: "WebGL examples",
+        description: "Experimental. These pages draw only when " +
+          "morphos.webgl.enabled is true in about:config (on by default); with it " +
+          "off they only report that WebGL is not available.",
+        items: [
+          { url: "https://webglsamples.org/aquarium/aquarium.html", title: "WebGL Aquarium (500 fish)" },
+          { url: "https://webglsamples.org/fishtank/fishtank.html", title: "WebGL FishTank" },
+          { url: "https://webglsamples.org/field/field.html", title: "WebGL Field" },
+          { url: "https://webglsamples.org/electricflower/electricflower.html", title: "WebGL ElectricFlower" },
+          { url: "https://webglsamples.org/dynamic-cubemap/dynamic-cubemap.html", title: "WebGL Dynamic Cubemap" },
+          { url: "https://mdn.github.io/dom-examples/webgl-examples/tutorial/sample5/", title: "MDN WebGL Sample 5 (3D Cube)" },
+          { url: "https://mdn.github.io/dom-examples/webgl-examples/tutorial/sample6/", title: "MDN WebGL Sample 6 (Textured Cube)" },
+          {
+            url: "https://jsfiddle.net/jbrosi/dRCy8/",
+            title: "Rotating sphere (three.js, jsfiddle)",
+            description: "Third-party demo page. Needs morphos.webgl.enabled."
+          }
+        ]
+      },
+      {
+        title: "BlueFox test sites",
+        items: [
+          { url: "https://www.morphos-team.net/", title: "MorphOS Team" },
+          { url: "https://morph.zone/", title: "MorphZone" },
+          { url: "https://en.wikipedia.org/wiki/MorphOS", title: "Wikipedia - MorphOS" },
+          { url: "https://news.ycombinator.com/", title: "Hacker News" },
+          { url: "https://github.com/mozilla/gecko-dev", title: "GitHub (gecko-dev)" },
+          { url: "https://www.youtube.com/", title: "YouTube" },
+          { url: "https://music.youtube.com/", title: "YouTube Music" },
+          { url: "https://www.stef.be/bassoontracker/", title: "BassoonTracker (Web Audio)" }
+        ]
+      }
+    ];
+
+    let tree = yield PlacesUtils.promiseBookmarksTree();
+    let findFolder = (node, title) => {
+      if (node.type == PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER && node.title == title) {
+        return node;
+      }
+      for (let child of (node.children || [])) {
+        let found = findFolder(child, title);
+        if (found) {
+          return found;
+        }
+      }
+      return null;
+    };
     let describe = Task.async(function* (bookmark, text) {
       let itemId = yield PlacesUtils.promiseItemId(bookmark.guid);
       PlacesUtils.annotations.setItemAnnotation(itemId, DESCRIPTION_ANNO, text, 0,
         PlacesUtils.annotations.EXPIRE_NEVER);
     });
-    let folder = yield PlacesUtils.bookmarks.insert({
-      parentGuid: PlacesUtils.bookmarks.menuGuid,
-      type: PlacesUtils.bookmarks.TYPE_FOLDER,
-      title: TITLE
-    });
-    yield describe(folder, "Experimental. These pages draw only when " +
-      "morphos.webgl.enabled is true in about:config (on by default); with it " +
-      "off they only report that WebGL is not available.");
-    let sphere = yield PlacesUtils.bookmarks.insert({
-      parentGuid: folder.guid,
-      url: "https://jsfiddle.net/jbrosi/dRCy8/",
-      title: "Rotating sphere (three.js, jsfiddle)"
-    });
-    yield describe(sphere, "Third-party demo page. Needs morphos.webgl.enabled.");
+
+    for (let spec of FOLDERS) {
+      let existing = findFolder(tree, spec.title);
+      let folderGuid;
+      let existingUrls = new Set();
+      if (existing) {
+        folderGuid = existing.guid;
+        for (let child of (existing.children || [])) {
+          if (child.uri) {
+            existingUrls.add(child.uri);
+          }
+        }
+      } else {
+        let folder = yield PlacesUtils.bookmarks.insert({
+          parentGuid: PlacesUtils.bookmarks.menuGuid,
+          type: PlacesUtils.bookmarks.TYPE_FOLDER,
+          title: spec.title
+        });
+        folderGuid = folder.guid;
+        if (spec.description) {
+          yield describe(folder, spec.description);
+        }
+      }
+      for (let item of spec.items) {
+        if (existingUrls.has(item.url)) {
+          continue;
+        }
+        let bm = yield PlacesUtils.bookmarks.insert({
+          parentGuid: folderGuid,
+          url: item.url,
+          title: item.title
+        });
+        if (item.description) {
+          yield describe(bm, item.description);
+        }
+      }
+    }
   }),
 
   /**
@@ -1620,7 +1692,7 @@ BrowserGlue.prototype = {
   },
 
   _migrateUI: function() {
-    const UI_VERSION = 46;
+    const UI_VERSION = 47;
     const BROWSER_DOCURL = "chrome://browser/content/browser.xul";
 
     let currentUIVersion;
@@ -1973,6 +2045,12 @@ BrowserGlue.prototype = {
       // once the bookmarks database is ready. New profiles get it from
       // bookmarks.html and never come here.
       Services.prefs.setBoolPref("browser.bookmarks.addWebGLExamples", true);
+    }
+
+    if (currentUIVersion < 47) {
+      // BlueFox 57.4: add the expanded WebGL examples and BlueFox test sites
+      // bookmarks once the bookmarks database is ready.
+      Services.prefs.setBoolPref("browser.bookmarks.addTestSites", true);
     }
 
     // Update the migration version.
