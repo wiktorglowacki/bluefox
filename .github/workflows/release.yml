@@ -1,0 +1,216 @@
+# Builds and packages BlueFox for MorphOS (G4/AltiVec and X5000/e5500),
+# reusing the dual GitHub/Gitea runner pattern from ppc-osx-vgpu.
+#
+# Runner modes:
+#   - Default (GitHub-hosted ubuntu-24.04): caches NetBSD pkgsrc ppc-morphos-gcc
+#     (fetching the MorphOS SDK directly from morphos-team.net at build time)
+#     plus static FreeType/libffi and ccache.
+#   - Self-hosted runner (set repo variable LINUX_X86_64_RUNNER and optionally
+#     MORPHOS_PREFIX / MORPHOS_VENDOR): reuses the pre-installed toolchain.
+name: Build & Release BlueFox
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: 'CPU lane to build'
+        required: true
+        type: choice
+        default: 'all'
+        options:
+          - all
+          - g4
+          - e5500
+      version:
+        description: 'Release version override (defaults to tag or basilisk/config/version.txt)'
+        required: false
+        default: ''
+        type: string
+      publish_release:
+        description: 'Create draft GitHub Release for this tag'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: bluefox-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan CPU lanes
+    runs-on: ubuntu-24.04
+    outputs:
+      lanes: ${{ steps.select.outputs.lanes }}
+    steps:
+      - name: Select CPU lanes
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_LANE: ${{ inputs.lane }}
+        run: |
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] || [ "$INPUT_LANE" = "all" ] || [ -z "$INPUT_LANE" ]; then
+            lanes='["g4","e5500"]'
+          elif [ "$INPUT_LANE" = "g4" ] || [ "$INPUT_LANE" = "e5500" ]; then
+            lanes="[\"${INPUT_LANE}\"]"
+          else
+            echo "unsupported lane: $INPUT_LANE" >&2
+            exit 2
+          fi
+          echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build MorphOS (${{ matrix.lane }})
+    needs: plan
+    runs-on: ${{ vars.LINUX_X86_64_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    steps:
+      - name: Configure paths
+        env:
+          VAR_MORPHOS_PREFIX: ${{ vars.MORPHOS_PREFIX }}
+          VAR_MORPHOS_VENDOR: ${{ vars.MORPHOS_VENDOR }}
+          LANE: ${{ matrix.lane }}
+        run: |
+          prefix="${VAR_MORPHOS_PREFIX:-${RUNNER_TEMP}/morphos-toolchain}"
+          vendor="${VAR_MORPHOS_VENDOR:-${GITHUB_WORKSPACE}/vendor}"
+          {
+            echo "MORPHOS_PREFIX=$prefix"
+            echo "MORPHOS_VENDOR=$vendor"
+            echo "CCACHE_DIR=${RUNNER_TEMP}/ccache-${LANE}"
+            echo "CCACHE_MAXSIZE=4G"
+          } >> "$GITHUB_ENV"
+
+      - name: Checkout BlueFox and UXP platform
+        uses: actions/checkout@v4
+        with:
+          path: bluefox/app
+          submodules: true
+          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
+
+      - name: Install Linux build dependencies
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf2.13 build-essential ccache curl flex bison gawk git \
+            libncurses-dev m4 patch perl pkg-config python3 \
+            texinfo unzip xz-utils yasm zip zlib1g-dev
+
+      - name: Run MorphOS host checks
+        run: bash bluefox/app/morphos/ci/run-host-tests.sh
+
+      - name: Cache MorphOS cross-toolchain and vendor libs
+        if: github.server_url == 'https://github.com' && vars.MORPHOS_PREFIX == ''
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.MORPHOS_PREFIX }}
+            ${{ env.MORPHOS_VENDOR }}
+          key: morphos-gcc15-sdk20260529-v1-${{ hashFiles('bluefox/app/morphos/ci/setup-toolchain.sh', 'bluefox/app/morphos/ci/apply-sdk-patches.sh') }}
+
+      - name: Cache ccache (${{ matrix.lane }})
+        if: github.server_url == 'https://github.com'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: bluefox-ccache-${{ matrix.lane }}-${{ github.sha }}
+          restore-keys: |
+            bluefox-ccache-${{ matrix.lane }}-
+
+      - name: Provision MorphOS cross-toolchain and static vendor libs
+        run: bash bluefox/app/morphos/ci/setup-toolchain.sh
+
+      - name: Resolve version string
+        id: ver
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            ver="${{ inputs.version }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            ver="${GITHUB_REF_NAME#v}"
+          else
+            ver=$(cat bluefox/app/basilisk/config/version.txt)
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+
+      - name: Build, verify, and package (${{ matrix.lane }})
+        run: |
+          bash bluefox/app/morphos/ci/build-and-package.sh \
+            --lane "${{ matrix.lane }}" \
+            --version "${{ steps.ver.outputs.version }}" \
+            --out "$GITHUB_WORKSPACE/dist"
+
+      - name: Upload ${{ matrix.lane }} archives to GitHub
+        if: github.server_url == 'https://github.com'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bluefox-morphos-${{ matrix.lane }}
+          path: dist/BlueFox-*
+          if-no-files-found: error
+
+      - name: Upload ${{ matrix.lane }} archives to Gitea
+        if: github.server_url != 'https://github.com'
+        uses: ChristopherHX/gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7 # v4
+        with:
+          name: bluefox-morphos-${{ matrix.lane }}
+          path: dist/BlueFox-*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: >-
+      github.server_url == 'https://github.com' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bluefox-morphos-*
+          path: dist
+          merge-multiple: true
+
+      - name: Combine SHA256SUMS and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          cat *.sha256 | sort -u > SHA256SUMS
+          rm -f *.sha256
+          sha256sum -c SHA256SUMS
+          shopt -s nullglob
+          assets=(BlueFox-*.lha BlueFox-*.zip SHA256SUMS)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            existing=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            missing=()
+            for a in "${assets[@]}"; do
+              if printf '%s\n' "$existing" | grep -Fxq "$a"; then
+                echo "Skipping already-published asset (refusing to overwrite): $a"
+              else
+                missing+=("$a")
+              fi
+            done
+            if [ "${#missing[@]}" -gt 0 ]; then
+              gh release upload "$TAG" "${missing[@]}"
+            else
+              echo "All assets already exist on release $TAG; nothing uploaded."
+            fi
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --draft \
+              --title "BlueFox ${TAG#v} for MorphOS" \
+              --generate-notes
+          fi

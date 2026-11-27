@@ -1,0 +1,34 @@
+name: BlueFox CI
+
+on:
+  push:
+    branches: [morphos, main]
+  pull_request:
+    branches: [morphos, main]
+  workflow_dispatch:
+
+concurrency:
+  group: bluefox-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  host-checks:
+    name: MorphOS host tests & repo integrity
+    runs-on: ${{ vars.LINUX_X86_64_RUNNER || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
+
+      - name: Install host check dependencies
+        if: runner.environment == 'github-hosted'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3
+
+      - name: Run MorphOS host checks
+        run: bash morphos/ci/run-host-tests.sh
