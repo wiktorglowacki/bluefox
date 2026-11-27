@@ -1,33 +1,63 @@
 # BlueFox for MorphOS
 
 BlueFox is a native PowerPC web browser for MorphOS, derived from PowerFox
-Classic, Basilisk, and the UXP engine. Version 57.4 targets both **G4/AltiVec**
-and **X5000/e5500** MorphOS systems. The `platform` submodule contains the
-engine port.
+Classic, Basilisk, and the UXP engine. Version 57.4 ships native builds for both
+**G4 / AltiVec** and **X5000 / e5500** MorphOS systems. The `platform` submodule
+contains the engine port.
 
-Website: [bluefox.morphos.me](https://bluefox.morphos.me)
+Website & downloads: [bluefox.morphos.me](https://bluefox.morphos.me)
 
 Clone with `--recurse-submodules` (or run `git submodule update --init --recursive`
 in an existing checkout).
 
 ## MorphOS Highlights (57.4)
 
-- **Web compatibility (57.4)**: ES2025 `Set` methods (`union`, `intersection`,
+- **WebGL 4× GPU presentation**: direct TinyGL front-end presentation lifts
+  500-fish WebGL Aquarium (`1024×1024`) from `9 -> 36 FPS` on AmigaOne X5000
+  and `20 -> 40 FPS` on G4/QEMU, with lighter WebGL FishTank scenes reaching
+  `60 FPS`.
+- **Smoother multichannel Web Audio**: reduced audio-graph overhead (`-25..30%`
+  CPU) and cleaner AHI mixing, enabling stutter-free 32-channel playback in
+  BassoonTracker (`Aquarium`) and heavy Web Audio apps.
+- **7 web platform additions**: ES2025 `Set` methods (`union`, `intersection`,
   `difference`, `symmetricDifference`, `isSubsetOf`, `isSupersetOf`,
   `isDisjointFrom`), `Intl.NumberFormat` `style: "unit"` (ICU 78),
-  `Element.checkVisibility()`, `<script type="importmap">`, `<img loading="lazy">`,
-  plus `structuredClone()` and CSS `sv*`/`lv*`/`dv*` viewport units.
+  `Element.checkVisibility()`, `<script type="importmap">`,
+  `<img loading="lazy">`, `structuredClone()`, and CSS `sv*`/`lv*`/`dv*`
+  viewport units.
+- **YouTube & YouTube Music optimizations**: built-in YouTube Lite pre-render
+  pruning plus YouTube Music CSS, video-cap, and DOM pruning improvements.
+- **Curated test bookmarks**: pre-loaded bookmarks covering WebGL, Web Audio,
+  video, and MorphOS web-compatibility checks.
+- **Engine & native desktop integration**: PowerPC Baseline/Ion JIT, Skia
+  rendering with TinyGL GPU acceleration, FFmpeg/AHI audio & video playback,
+  native `prefers-color-scheme` dark mode, Workbench launch (`WBStartup` &
+  `$VER`), single-instance `BLUEFOX.REMOTE` forwarding, `BLUEFOX.1` ARexx port,
+  native `R-Amiga` shortcuts, ASL file picker, MUI modal requesters, Ambient
+  drag & drop and AppIcon iconification, clipboard text & image copy/paste,
+  `SA_StopBlanker` video wake-lock inhibition, AmigaDOS path fixup in the
+  address bar, and native Print Preview / PDF / `PS:` / `PRINTER:` / `IPP`/`IPPS`
+  printing.
 
-- **Engine & media**: PowerPC Baseline/Ion JIT, Skia rendering with TinyGL GPU
-  acceleration, FFmpeg/AHI audio & video playback, YouTube playback with built-in
-  YouTube Lite pre-render pruning, WebGL, and native `prefers-color-scheme` dark mode.
-- **Native desktop integration**: Workbench launch (`WBStartup` & `$VER`),
-  single-instance `BLUEFOX.REMOTE` forwarding, `BLUEFOX.1` ARexx port, native
-  `R-Amiga` shortcuts, ASL file picker, MUI modal requesters, Ambient drag & drop
-  and AppIcon iconification, clipboard text & image copy/paste, `SA_StopBlanker`
-  video wake-lock inhibition, and AmigaDOS path fixup in the address bar.
-- **Printing**: native Print Preview, Page Setup, Save to PDF, `PS:`/`PRINTER:`,
-  and direct network `IPP`/`IPPS` printing.
+## Building
+
+BlueFox cross-compiles from Linux x86_64 using `ppc-morphos-gcc` (`-noixemul`)
+and the official MorphOS SDK. The CI scripts under `morphos/ci/` automate the
+full toolchain setup, build, verification, and packaging flow:
+
+```sh
+# 1. Run fast Linux host unit and contract checks (no MorphOS SDK needed)
+bash morphos/ci/run-host-tests.sh
+
+# 2. Provision ppc-morphos-gcc, SDK patches, and static FreeType / libffi
+export MORPHOS_PREFIX="$HOME/morphos-toolchain"
+export MORPHOS_VENDOR="$HOME/morphos-vendor"
+bash morphos/ci/setup-toolchain.sh
+
+# 3. Build, verify, and package a CPU lane (g4 or e5500)
+bash morphos/ci/build-and-package.sh --lane g4 --version 57.4 --out dist/
+bash morphos/ci/build-and-package.sh --lane e5500 --version 57.4 --out dist/
+```
 
 ## Documentation & Packaging
 
@@ -75,3 +105,7 @@ If you would like to help the continued development of PowerFox and PowerFox Cla
 
 ## Credits
 PowerFox Classic wouldn't be possible without the Basilisk and UXP teams for their incredible work on the underlying browser code, TenFourFox for various parts of legacy Mac OS X support code, and many UXP contributors who have worked on the Mac code, including but not limited to dbsoft and WolfReiser. Thank you!
+
+---
+
+Note: BlueFox for MorphOS is experimental software developed with the help of AI.
