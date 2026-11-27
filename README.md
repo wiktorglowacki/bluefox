@@ -12,13 +12,13 @@ in an existing checkout).
 
 ## MorphOS Highlights (57.4)
 
-- **WebGL 4× GPU presentation**: direct TinyGL front-end presentation lifts
-  500-fish WebGL Aquarium (`1024×1024`) from `9 -> 36 FPS` on AmigaOne X5000
-  and `20 -> 40 FPS` on G4/QEMU, with lighter WebGL FishTank scenes reaching
-  `60 FPS`.
-- **Smoother multichannel Web Audio**: reduced audio-graph overhead (`-25..30%`
-  CPU) and cleaner AHI mixing, enabling stutter-free 32-channel playback in
-  BassoonTracker (`Aquarium`) and heavy Web Audio apps.
+- **GPU-presented WebGL**: direct TinyGL GPU presentation avoids CPU readback
+  on supported Radeon cards, running the 500-fish WebGL Aquarium demo
+  (`1024×1024`) at `29–32 FPS` on AmigaOne X5000 (verified in the final 57.4
+  X5000 run).
+- **Smoother multichannel Web Audio**: reduced audio-graph overhead and faster
+  node paths with AHI mixing for demanding browser audio apps such as
+  BassoonTracker.
 - **7 web platform additions**: ES2025 `Set` methods (`union`, `intersection`,
   `difference`, `symmetricDifference`, `isSubsetOf`, `isSupersetOf`,
   `isDisjointFrom`), `Intl.NumberFormat` `style: "unit"` (ICU 78),

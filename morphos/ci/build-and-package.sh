@@ -146,7 +146,8 @@ if lane == "e5500":
 else:
     assert "-mcpu=e5500" not in autoconf
 
-pkg_dir = out / pkg_name
+drawer_name = "BlueFox"
+pkg_dir = out / drawer_name
 if pkg_dir.exists():
     shutil.rmtree(pkg_dir)
 shutil.copytree(stage, pkg_dir, copy_function=shutil.copy2)
@@ -217,11 +218,11 @@ if zip_path.exists():
     zip_path.unlink()
 with zipfile.ZipFile(zip_path, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
     for rel, path in sorted(files.items()):
-        zf.write(path, arcname=f"{pkg_name}/{rel}")
+        zf.write(path, arcname=f"{drawer_name}/{rel}")
 with zipfile.ZipFile(zip_path) as zf:
     assert zf.testzip() is None
     for rel, path in files.items():
-        assert hashlib.sha256(zf.read(f"{pkg_name}/{rel}")).hexdigest() == sha256(path)
+        assert hashlib.sha256(zf.read(f"{drawer_name}/{rel}")).hexdigest() == sha256(path)
 
 # Create and verify .lha (required for MorphOS release archives)
 lha_path = out / f"{pkg_name}.lha"
@@ -229,7 +230,7 @@ if lha_path.exists():
     lha_path.unlink()
 lha_bin = shutil.which("lha")
 assert lha_bin, "lha archiver required on PATH"
-subprocess.run([lha_bin, "ao5q", str(lha_path), pkg_name], cwd=str(out), check=True)
+subprocess.run([lha_bin, "ao5q", str(lha_path), drawer_name], cwd=str(out), check=True)
 subprocess.run([lha_bin, "t", str(lha_path)], check=True, stdout=subprocess.DEVNULL)
 
 # Write lane checksums file
