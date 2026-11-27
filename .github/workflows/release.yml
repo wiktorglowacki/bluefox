@@ -102,8 +102,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            autoconf2.13 build-essential ccache curl flex bison gawk git \
-            libncurses-dev m4 patch perl pkg-config python3 \
+            autoconf2.13 build-essential ccache clang curl flex bison gawk git \
+            libcairo2-dev libncurses-dev m4 patch perl pkg-config python3 \
             texinfo unzip xz-utils yasm zip zlib1g-dev
 
       - name: Run MorphOS host checks
