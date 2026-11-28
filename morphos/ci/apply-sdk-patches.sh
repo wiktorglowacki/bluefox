@@ -17,7 +17,7 @@ def patch_once(rel: str, marker: str, replacements: list[tuple[str, str]], exact
     p = gg / rel
     if not p.is_file():
         raise SystemExit(f"missing SDK header: {p}")
-    s = p.read_text()
+    s = p.read_text(encoding="latin-1")
     if marker in s:
         print(f"already patched: {rel}")
         return
@@ -27,7 +27,7 @@ def patch_once(rel: str, marker: str, replacements: list[tuple[str, str]], exact
         if count != want:
             raise SystemExit(f"{rel}: expected {want} match(es) for patch #{idx}, found {count}")
         s = s.replace(old, new)
-    p.write_text(s)
+    p.write_text(s, encoding="latin-1")
     print(f"patched: {rel}")
 
 # 1. exec/types.h: guard legacy GLOBAL/IMPORT/STATIC/REGISTER aliases
