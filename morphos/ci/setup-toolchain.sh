@@ -101,13 +101,17 @@ if [ ! -f "$vendor/libffi/lib/libffi.a" ]; then
     trap - EXIT
 fi
 
-# 5. Portable pkg-config shims
+# 5. Portable pkg-config shims (libffi 3.1 installs headers under lib/libffi-3.1/include)
+if [ -d "$vendor/libffi/lib/libffi-3.1/include" ]; then
+    mkdir -p "$vendor/libffi/include"
+    cp -f "$vendor/libffi/lib/libffi-3.1/include/"*.h "$vendor/libffi/include/"
+fi
 mkdir -p "$vendor/pkgconfig"
 cat >"$vendor/pkgconfig/libffi.pc" <<'PC'
 prefix=${pcfiledir}/../libffi
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
-includedir=${prefix}/include
+includedir=${libdir}/libffi-3.1/include
 
 Name: libffi
 Description: Foreign Function Interface library (MorphOS cross build)

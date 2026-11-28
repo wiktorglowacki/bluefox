@@ -118,6 +118,8 @@ jobs:
             ${{ env.MORPHOS_PREFIX }}
             ${{ env.MORPHOS_VENDOR }}
           key: morphos-gcc15-sdk20260529-v1-${{ hashFiles('bluefox/app/morphos/ci/setup-toolchain.sh', 'bluefox/app/morphos/ci/apply-sdk-patches.sh') }}
+          restore-keys: |
+            morphos-gcc15-sdk20260529-v1-
 
       - name: Cache ccache (${{ matrix.lane }})
         if: github.server_url == 'https://github.com'
