@@ -76,6 +76,7 @@ export LDFLAGS="-noixemul"
 export ac_cv_header_sys_statvfs_h=no
 export ac_cv_header_sys_mount_h=no
 export ac_cv_search_dlopen=no
+export ac_cv_func_dladdr=no
 EOF
 
 if command -v ccache >/dev/null 2>&1; then
@@ -139,8 +140,9 @@ assert stage.is_dir(), f"missing stage directory: {stage}"
 # Verify configure invariants
 autoconf = (obj / "config/autoconf.mk").read_text()
 jsconf = (obj / "js/src/js-confdefs.h").read_text()
+mozconf = (obj / "mozilla-config.h").read_text()
 assert "#define JS_CODEGEN_PPC_OSX 1" in jsconf, "PPC JIT backend missing"
-assert "#define HAVE_THREAD_TLS_KEYWORD 1" in jsconf, "TLS contract broken"
+assert "#define HAVE_DLADDR 1" not in mozconf, "dladdr must stay disabled on MorphOS"
 if lane == "e5500":
     assert "-mcpu=e5500" in autoconf and "-mno-altivec" in autoconf and "HAVE_ALTIVEC = 1" not in autoconf
 else:

@@ -109,9 +109,10 @@ jobs:
       - name: Run MorphOS host checks
         run: bash bluefox/app/morphos/ci/run-host-tests.sh
 
-      - name: Cache MorphOS cross-toolchain and vendor libs
+      - name: Restore MorphOS cross-toolchain and vendor libs cache
+        id: toolchain-cache
         if: github.server_url == 'https://github.com' && vars.MORPHOS_PREFIX == ''
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ env.MORPHOS_PREFIX }}
@@ -129,6 +130,16 @@ jobs:
 
       - name: Provision MorphOS cross-toolchain and static vendor libs
         run: bash bluefox/app/morphos/ci/setup-toolchain.sh
+
+      - name: Save MorphOS cross-toolchain and vendor libs cache
+        if: github.server_url == 'https://github.com' && vars.MORPHOS_PREFIX == '' && steps.toolchain-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.MORPHOS_PREFIX }}
+            ${{ env.MORPHOS_VENDOR }}
+          key: ${{ steps.toolchain-cache.outputs.cache-primary-key }}
 
       - name: Resolve version string
         id: ver
