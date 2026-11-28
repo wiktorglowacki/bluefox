@@ -51,6 +51,7 @@ extern "C" const char __attribute__((used)) __verstag[] =
 extern "C" void MorphOSStopWatchdog(void);
 extern "C" void MorphOSAllocTraceInit(void);
 extern "C" void MorphOSSuppressDosRequesters(void);
+extern "C" void MorphOSShowErrorRequester(const char* aTitle, const char* aMessage);
 #endif
 
 #if !defined(MOZ_WIDGET_COCOA)
@@ -73,12 +74,28 @@ using namespace mozilla;
 #endif
 #define kDesktopFolder "browser"
 
+#if defined(XP_MORPHOS)
+static bool sMorphOSErrorShown = false;
+#endif
+
 static void Output(const char *fmt, ... )
 {
   va_list ap;
   va_start(ap, fmt);
 
-#ifndef XP_WIN
+#if defined(XP_MORPHOS)
+  char msg[1024];
+  vsnprintf(msg, sizeof(msg), fmt, ap);
+  fputs(msg, stderr);
+  size_t len = strlen(msg);
+  while (len > 0 && (msg[len - 1] == '\n' || msg[len - 1] == '\r')) {
+    msg[--len] = '\0';
+  }
+  sMorphOSErrorShown = true;
+  if (len > 0) {
+    MorphOSShowErrorRequester("BlueFox", msg);
+  }
+#elif !defined(XP_WIN)
   vfprintf(stderr, fmt, ap);
 #else
   char msg[2048];
@@ -795,6 +812,7 @@ int main(int argc, char* argv[], char* envp[])
   if (launchedFromWorkbench) {
     struct WBStartup* wbs = reinterpret_cast<struct WBStartup*>(argv);
     if (!wbArgv.Build(wbs)) {
+      Output("Failed to initialize Workbench startup arguments.\n");
       return 255;
     }
     argc = wbArgv.argc;
@@ -857,6 +875,12 @@ int main(int argc, char* argv[], char* envp[])
   MorphOSTrace("main: initglue rv=%d", (int)rv);
 #endif
   if (NS_FAILED(rv)) {
+#if defined(XP_MORPHOS)
+    if (!sMorphOSErrorShown) {
+      Output("Failed to initialize BlueFox runtime (0x%08x).\n",
+             static_cast<unsigned>(rv));
+    }
+#endif
     return 255;
   }
 
