@@ -46,7 +46,7 @@ extern "C" const char __attribute__((used)) __verstag[] =
   "\0$VER: BlueFox " MORPHOS_STR(APP_VERSION) " (28.11.2026)";
 #else
 extern "C" const char __attribute__((used)) __verstag[] =
-  "\0$VER: BlueFox 57.4.1 (28.11.2026)";
+  "\0$VER: BlueFox 57.4.2 (28.11.2026)";
 #endif
 extern "C" void MorphOSStopWatchdog(void);
 extern "C" void MorphOSAllocTraceInit(void);

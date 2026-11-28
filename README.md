@@ -1,10 +1,10 @@
 # BlueFox for MorphOS
 
 BlueFox is a native PowerPC web browser for MorphOS, derived from PowerFox
-Classic, Basilisk, and the UXP engine. Version 57.4.1 requires **MorphOS 3.20
-or newer** (**3.21** recommended) and ships native builds for both **G4 /
-AltiVec (G4 & G5)** and **X5000 / e5500** MorphOS systems. The `platform`
-submodule contains the engine port.
+Classic, Basilisk, and the UXP engine. Version 57.4.2 requires **MorphOS 3.20
+or newer** (**3.21** recommended) and **1 GB RAM (768 MB minimum)**, and ships
+native builds for both **G4 / AltiVec (G4 & G5)** and **X5000 / e5500**
+MorphOS systems. The `platform` submodule contains the engine port.
 
 Website & downloads: [bluefox.morphos.me](https://bluefox.morphos.me)
 
