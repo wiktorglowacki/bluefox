@@ -792,7 +792,7 @@ int main(int argc, char* argv[], char* envp[])
       (logDir && logDir[0] != '\0' && logDir[0] != '\n' && logDir[0] != '\r') ||
       MorphOSEnvValueIsOne(stdioLog);
     if (wantStdioLog) {
-      char logPath[256];
+      char logPath[512];
       MorphOSLogPath("pf.out", logPath, sizeof(logPath));
       if (!MorphOSProbeFreopen(logPath, stdout) && launchedFromWorkbench) {
         MorphOSProbeFreopen("NIL:", stdout);
