@@ -1156,6 +1156,7 @@ var SessionStoreInternal = {
           newWindowState = closedWindowState;
           delete newWindowState.hidden;
         }
+        this._notifyClosedObjectsChanged();
 
         if (newWindowState) {
           // Ensure that the window state isn't hidden
@@ -1468,8 +1469,10 @@ var SessionStoreInternal = {
         // Insert tabData at the right position.
         this._closedWindows.splice(index, 0, winData);
         this._capClosedWindows();
+        this._notifyClosedObjectsChanged();
       } else if (!shouldStore && alreadyStored) {
         this._closedWindows.splice(winIndex, 1);
+        this._notifyClosedObjectsChanged();
       }
     }
   },
@@ -1653,6 +1656,7 @@ var SessionStoreInternal = {
     }
     // also clear all data about closed windows
     this._closedWindows = [];
+    this._notifyClosedObjectsChanged();
     // give the tabbrowsers a chance to clear their histories first
     var win = this._getMostRecentBrowserWindow();
     if (win) {
@@ -1720,6 +1724,7 @@ var SessionStoreInternal = {
       SessionSaver.run();
     }
 
+    this._notifyClosedObjectsChanged();
     this._clearRestoringWindows();
   },
 
@@ -1737,10 +1742,12 @@ var SessionStoreInternal = {
         for (let ix in this._windows) {
           this._windows[ix]._closedTabs.splice(this._max_tabs_undo, this._windows[ix]._closedTabs.length);
         }
+        this._notifyClosedObjectsChanged();
         break;
       case "sessionstore.max_windows_undo":
         this._max_windows_undo = this._prefBranch.getIntPref("sessionstore.max_windows_undo");
         this._capClosedWindows();
+        this._notifyClosedObjectsChanged();
         break;
     }
   },
@@ -1896,6 +1903,19 @@ var SessionStoreInternal = {
     if (closedTabs.length > this._max_tabs_undo) {
       closedTabs.splice(this._max_tabs_undo, closedTabs.length);
     }
+    this._notifyClosedObjectsChanged();
+  },
+
+  _notifyClosedObjectsChanged() {
+#ifdef XP_MORPHOS
+    if (!this._closedObjectsNotificationPending) {
+      this._closedObjectsNotificationPending = true;
+      Promise.resolve().then(() => {
+        this._closedObjectsNotificationPending = false;
+        Services.obs.notifyObservers(null, "sessionstore-closed-objects-changed", null);
+      });
+    }
+#endif
   },
 
   /**
@@ -1911,6 +1931,7 @@ var SessionStoreInternal = {
   removeClosedTabData(closedTabs, index) {
     // Remove the given index from the list.
     let [closedTab] = closedTabs.splice(index, 1);
+    this._notifyClosedObjectsChanged();
 
     // If the closed tab's state still has a .permanentKey property then we
     // haven't seen its final update message yet. Remove it from the map of
@@ -2056,6 +2077,7 @@ var SessionStoreInternal = {
         data.closedAt = data.closedAt || now;
         if (now - data.closedAt > TIME_TO_LIVE) {
           array.splice(i, 1);
+          this._notifyClosedObjectsChanged();
         }
       }
     }
@@ -2111,6 +2133,7 @@ var SessionStoreInternal = {
 
     // make sure closed window data isn't kept
     this._closedWindows = [];
+    this._notifyClosedObjectsChanged();
 
     // determine how many windows are meant to be restored
     this._restoreCount = state.windows ? state.windows.length : 0;
@@ -2334,6 +2357,7 @@ var SessionStoreInternal = {
 
     // reopen the window
     let state = { windows: this._closedWindows.splice(aIndex, 1) };
+    this._notifyClosedObjectsChanged();
     delete state.windows[0].closedAt; // Window is now open.
 
     let window = this._openWindowWithState(state);
@@ -2352,6 +2376,7 @@ var SessionStoreInternal = {
     let winData = this._closedWindows[aIndex];
     this._closedWindows.splice(aIndex, 1);
     this._saveableClosedWindowData.delete(winData);
+    this._notifyClosedObjectsChanged();
   },
 
   getWindowValue: function(aWindow, aKey) {
@@ -2566,6 +2591,7 @@ var SessionStoreInternal = {
     if (lastSessionState._closedWindows) {
       this._closedWindows = this._closedWindows.concat(lastSessionState._closedWindows);
       this._capClosedWindows();
+      this._notifyClosedObjectsChanged();
     }
 
     // Scratchpad
@@ -3211,6 +3237,7 @@ var SessionStoreInternal = {
       this._windows[aWindow.__SSi]._closedTabs =
         newClosedTabsData.slice(0, this._max_tabs_undo);
     }
+    this._notifyClosedObjectsChanged();
 
     // Restore tabs, if any.
     if (winData.tabs.length) {
@@ -3276,6 +3303,7 @@ var SessionStoreInternal = {
     // Restore closed windows if any.
     if (root._closedWindows) {
       this._closedWindows = root._closedWindows;
+      this._notifyClosedObjectsChanged();
     }
 
     // We're done here if there are no windows.

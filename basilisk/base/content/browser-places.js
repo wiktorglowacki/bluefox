@@ -735,6 +735,47 @@ function HistoryMenu(aPopupShowingEvent) {
   }
 }
 
+function populateRecentlyClosedMenu(root, windows) {
+  const menu = root.getElementsByClassName(
+    windows ? "recentlyClosedWindowsMenu" : "recentlyClosedTabsMenu")[0];
+  const popup = menu.firstChild;
+  while (popup.hasChildNodes()) {
+    popup.removeChild(popup.firstChild);
+  }
+
+  const count = windows ? SessionStore.getClosedWindowCount() :
+    (window == Services.appShell.hiddenDOMWindow ? 0 : SessionStore.getClosedTabCount(window));
+  if (!count) {
+    menu.setAttribute("disabled", true);
+    return;
+  }
+  menu.removeAttribute("disabled");
+  const entries = RecentlyClosedTabsAndWindowsMenuUtils;
+  popup.appendChild(windows ? entries.getWindowsFragment(window, "menuitem")
+                            : entries.getTabsFragment(window, "menuitem"));
+}
+
+#ifdef XP_MORPHOS
+function initNativeRecentlyClosedHistory() {
+  const popup = document.getElementById("goPopup");
+  if (!popup) {
+    return;
+  }
+  // The native menu snapshots XUL children without opening their popups.
+  const topic = "sessionstore-closed-objects-changed";
+  const refresh = () => {
+    if (!window.closed) {
+      populateRecentlyClosedMenu(popup, false);
+      populateRecentlyClosedMenu(popup, true);
+    }
+  };
+  Services.obs.addObserver(refresh, topic, false);
+  window.addEventListener("unload", () => Services.obs.removeObserver(refresh, topic),
+                          {once: true});
+  refresh();
+}
+#endif
+
 HistoryMenu.prototype = {
   _getClosedTabCount() {
     // SessionStore doesn't track the hidden window, so just return zero then.
@@ -760,25 +801,7 @@ HistoryMenu.prototype = {
    * Populate when the history menu is opened
    */
   populateUndoSubmenu: function() {
-    var undoMenu = this._rootElt.getElementsByClassName("recentlyClosedTabsMenu")[0];
-    var undoPopup = undoMenu.firstChild;
-
-    // remove existing menu items
-    while (undoPopup.hasChildNodes())
-      undoPopup.removeChild(undoPopup.firstChild);
-
-    // no restorable tabs, so make sure menu is disabled, and return
-    if (this._getClosedTabCount() == 0) {
-      undoMenu.setAttribute("disabled", true);
-      return;
-    }
-
-    // enable menu
-    undoMenu.removeAttribute("disabled");
-
-    // populate menu
-    let tabsFragment = RecentlyClosedTabsAndWindowsMenuUtils.getTabsFragment(window, "menuitem");
-    undoPopup.appendChild(tabsFragment);
+    populateRecentlyClosedMenu(this._rootElt, false);
   },
 
   toggleRecentlyClosedWindows: function() {
@@ -796,25 +819,7 @@ HistoryMenu.prototype = {
    * Populate when the history menu is opened
    */
   populateUndoWindowSubmenu: function() {
-    let undoMenu = this._rootElt.getElementsByClassName("recentlyClosedWindowsMenu")[0];
-    let undoPopup = undoMenu.firstChild;
-
-    // remove existing menu items
-    while (undoPopup.hasChildNodes())
-      undoPopup.removeChild(undoPopup.firstChild);
-
-    // no restorable windows, so make sure menu is disabled, and return
-    if (SessionStore.getClosedWindowCount() == 0) {
-      undoMenu.setAttribute("disabled", true);
-      return;
-    }
-
-    // enable menu
-    undoMenu.removeAttribute("disabled");
-
-    // populate menu
-    let windowsFragment = RecentlyClosedTabsAndWindowsMenuUtils.getWindowsFragment(window, "menuitem");
-    undoPopup.appendChild(windowsFragment);
+    populateRecentlyClosedMenu(this._rootElt, true);
   },
 
   toggleTabsFromOtherComputers: function() {

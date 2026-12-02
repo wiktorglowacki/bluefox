@@ -1767,7 +1767,7 @@ function PlacesMenu(aPopupShowingEvent, aPlace, aOptions) {
   this._addEventListeners(this._rootElt, ["popupshowing", "popuphidden"], true);
   this._addEventListeners(window, ["unload"], false);
 
-#ifdef XP_MACOSX
+#if defined(XP_MACOSX) || defined(XP_MORPHOS)
   // Must walk up to support views in sub-menus, like Bookmarks Toolbar menu.
   for (let elt = this._viewElt.parentNode; elt; elt = elt.parentNode) {
     if (elt.localName == "menubar") {

@@ -1287,6 +1287,9 @@ var gBrowserInit = {
 
       // Enable the Restore Last Session command if needed
       RestoreLastSessionObserver.init();
+#ifdef XP_MORPHOS
+      initNativeRecentlyClosedHistory();
+#endif
 
       // Start monitoring slow add-ons
       AddonWatcher.init();
