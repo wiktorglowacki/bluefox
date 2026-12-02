@@ -30,6 +30,9 @@
   <preference id="morphos.gpu.acceleration"
               name="morphos.gpu.acceleration"
               type="bool"/>
+  <preference id="morphos.menubar.show_in_window"
+              name="morphos.menubar.show_in_window"
+              type="bool"/>
   <preference id="print.morphos.ipp.printers"
               name="print.morphos.ipp.printers"
               type="string"/>
@@ -127,6 +130,16 @@
                 label="&TFFgpuAcceleration.label;"
                 preference="morphos.gpu.acceleration"/>
       <description>&TFFgpuAcceleration.prompt;</description>
+  </vbox>
+</groupbox>
+
+<groupbox id="menuBarGroup" data-category="panePowerfox" hidden="true">
+  <caption><label>&TFFmenuBar.title;</label></caption>
+  <vbox>
+      <checkbox id="showInWindowMenuBarCheckbox"
+                label="&TFFshowInWindowMenuBar.label;"
+                preference="morphos.menubar.show_in_window"/>
+      <description>&TFFshowInWindowMenuBar.prompt;</description>
   </vbox>
 </groupbox>
 

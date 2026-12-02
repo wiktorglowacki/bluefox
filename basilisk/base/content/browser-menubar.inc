@@ -5,7 +5,7 @@
 
        <menubar id="main-menubar"
                 onpopupshowing="if (event.target.parentNode.parentNode == this &amp;&amp;
-#ifdef MOZ_WIDGET_GTK
+#if defined(MOZ_WIDGET_GTK) || defined(XP_MORPHOS)
                                     document.documentElement.getAttribute('shellshowingmenubar') != 'true')
 #else
                                     !('@mozilla.org/widget/nativemenuservice;1' in Cc))

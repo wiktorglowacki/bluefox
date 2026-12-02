@@ -22,6 +22,10 @@
 <!ENTITY TFFgpuAcceleration.label	"Use hardware acceleration when available">
 <!ENTITY TFFgpuAcceleration.prompt	"Takes effect after restart. Falls back to software if the graphics driver is not supported.">
 
+<!ENTITY TFFmenuBar.title	"Menu Bar">
+<!ENTITY TFFshowInWindowMenuBar.label	"Show in-window menu bar">
+<!ENTITY TFFshowInWindowMenuBar.prompt	"Keep the File, Edit, View, History, Bookmarks, Tools, and Help menu bar visible inside the browser window in addition to the MorphOS screen menu bar.">
+
 <!ENTITY TFFprinting.title	"Printing">
 <!ENTITY TFFippPrinters.label	"IPP network printers:">
 <!ENTITY TFFippPrinters.prompt	"Semicolon-separated Name=ipp://host:631/ipp/print entries for network printing.">
