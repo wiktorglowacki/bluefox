@@ -99,6 +99,15 @@
         <key id="key_hideOtherAppsCmdMac"
              key="&hideOtherAppsCmdMac.commandkey;"
              modifiers="accel,alt"/>
+#elifdef XP_MORPHOS
+        <key id="key_aboutBlueFoxMorphOS"
+             oncommand="openAboutDialog();"
+             key="&helpMac.commandkey;"
+             modifiers="shift,any,accel"/>
+        <key id="key_preferencesMorphOS"
+             oncommand="openPreferences();"
+             key="&preferencesCmdMac.commandkey;"
+             modifiers="accel"/>
 #endif
     </keyset>
 
