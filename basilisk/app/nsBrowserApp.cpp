@@ -43,10 +43,10 @@ extern "C" unsigned long __stack = 16 * 1024 * 1024;
 #define MORPHOS_STR(x)  MORPHOS_STR2(x)
 #ifdef APP_VERSION
 extern "C" const char __attribute__((used)) __verstag[] =
-  "\0$VER: BlueFox " MORPHOS_STR(APP_VERSION) " (28.11.2026)";
+  "\0$VER: BlueFox " MORPHOS_STR(APP_VERSION) " (02.12.2026)";
 #else
 extern "C" const char __attribute__((used)) __verstag[] =
-  "\0$VER: BlueFox 57.4.2 (28.11.2026)";
+  "\0$VER: BlueFox 57.4.3 (02.12.2026)";
 #endif
 extern "C" void MorphOSStopWatchdog(void);
 extern "C" void MorphOSAllocTraceInit(void);
