@@ -306,6 +306,9 @@
   var originalRun = window.PDFViewerApplication.run;
   window.PDFViewerApplication.run = async function (config) {
     window.PDFViewerApplicationOptions.set("defaultUrl", "");
+    window.PDFViewerApplicationOptions.set("workerSrc", "resource://pdf.js/build/pdf.worker.js");
+    window.PDFViewerApplicationOptions.set("cMapUrl", "resource://pdf.js/web/cmaps/");
+    window.PDFViewerApplicationOptions.set("standardFontDataUrl", "resource://pdf.js/web/standard_fonts/");
     window.PDFViewerApplicationOptions.set("isEvalSupported", false);
     window.PDFViewerApplicationOptions.set("enableScripting", false);
     window.PDFViewerApplicationOptions.set("enableXfa", false);
